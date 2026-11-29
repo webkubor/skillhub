@@ -1,3 +1,4 @@
+import { collectLocalAgentReads } from './local-agent-reads.js';
 import { collectCodexReads } from './codex-reads.js';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
@@ -171,6 +172,7 @@ export async function createApp(
 
   app.get('/api/overview', (c) => {
     collectCodexReads(store);
+    collectLocalAgentReads(store);
     return c.json(buildOverview());
   });
   app.get('/api/audit', (c) => c.json(buildOverview().audit));
@@ -178,6 +180,7 @@ export async function createApp(
   app.get('/api/doctor', (c) => c.json(doctor(cached)));
   app.get('/api/reads', (c) => {
     collectCodexReads(store);
+    collectLocalAgentReads(store);
     return c.json(store.reads(c.req.query('skill'), c.req.query('session')));
   });
   app.get('/api/stats', (c) => c.json(store.stats()));

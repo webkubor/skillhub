@@ -12,6 +12,13 @@ try {
   if (error.code !== 'EEXIST') throw error;
 }
 
+try {
+  writeFileSync(join(data, 'local-agent-reads-since'), new Date().toISOString() + '\n', { mode: 0o600, flag: 'wx' });
+  console.log('Hermes、DSH、Antigravity: 已启用后续工具回执采集');
+} catch (error) {
+  if (error.code !== 'EEXIST') throw error;
+}
+
 const launcher = process.argv[2] ?? join(homedir(), '.local', 'bin', 'skillhub');
 const quote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
 for (const [agent, file, matcher] of [

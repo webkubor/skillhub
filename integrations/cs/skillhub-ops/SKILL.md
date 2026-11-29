@@ -35,7 +35,7 @@ skillhub use <skill> --outcome success|partial|failed   # 兼容已有人工结�
 skillhub serve --port 4319        # 只读网页
 ```
 
-自动读取覆盖 CS 的 `cs skill show`、Codex 的本地工具回执和 Claude Code 的成功读取钩子。扫描不产生读取事件。
+自动读取覆盖 CS 的 `cs skill show`、Codex 的本地工具回执和 Claude Code 的成功读取钩子、Hermes 和 DSH 的本机工具回执，以及 Antigravity 的完整转录。扫描不产生读取事件。
 
 首次需要 `skillhub install`（独立仓 `install.sh`）把 CLI 装到 `~/.local/bin`。
 
