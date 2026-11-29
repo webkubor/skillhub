@@ -68,3 +68,8 @@ skillhub serve --port 4319
 
 
 同一个安装命令也启用 Hermes、DSH 和 Antigravity 的本机读取采集。打开「调用分析」或执行 `skillhub reads` 时，读取启用之后的 Hermes 会话数据库、DSH 会话日志和 Antigravity 完整转录。DSH 在没有内置 Zstandard 解码的 Node 版本上需要 `zstd` 在 PATH 中。每条读取都要能与成功返回的正文核对。已有会话记录无需迁移，技能正文和工具输出不会写入 SkillHub 数据库。
+
+
+### 收起默认技能入口
+
+在 `~/.config/skillhub/explicit-skills.txt` 中每行填写一个技能的完整名称。空行和以 `#` 开头的行会被忽略。SkillHub 和支持该文件的 CortexOS 共享这份本机名单。默认扫描、控制台和搜索收起这些入口，`skillhub profile <名称>` 与 `cs skill show <名称>` 仍可按完整名称访问。名单也可通过 `SKILLHUB_EXPLICIT_SKILLS_FILE` 指定。第三方技能文件可照常更新。

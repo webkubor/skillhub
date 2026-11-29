@@ -56,3 +56,21 @@ test('scanSkills reports same-name skills across roots instead of silently shado
   assert.equal(report.ok, false);
   assert.ok(report.problems.some(p => p.startsWith('duplicate-name: same')));
 });
+
+test('the local explicit list hides discovery but preserves exact lookup', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'skillhub-explicit-'));
+  const previous = process.env.SKILLHUB_EXPLICIT_SKILLS_FILE;
+  t.after(() => {
+    if (previous === undefined) delete process.env.SKILLHUB_EXPLICIT_SKILLS_FILE;
+    else process.env.SKILLHUB_EXPLICIT_SKILLS_FILE = previous;
+  });
+  process.env.SKILLHUB_EXPLICIT_SKILLS_FILE = join(root, 'explicit.txt');
+  await writeFile(process.env.SKILLHUB_EXPLICIT_SKILLS_FILE, '# local\r\n  beta  \r\n');
+  for (const name of ['beta', 'beta-extra']) {
+    await mkdir(join(root, name));
+    await writeFile(join(root, name, 'SKILL.md'), '---\nname: ' + name + '\n---\nbody');
+  }
+  assert.deepEqual((await scanSkills({ roots: [root] })).skills.map(skill => skill.name), ['beta-extra']);
+  assert.deepEqual((await scanSkills({ roots: [root], explicitSkill: 'bet' })).skills.map(skill => skill.name), ['beta-extra']);
+  assert.deepEqual((await scanSkills({ roots: [root], explicitSkill: 'beta' })).skills.map(skill => skill.name), ['beta', 'beta-extra']);
+});

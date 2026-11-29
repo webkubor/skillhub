@@ -1,4 +1,5 @@
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import type { DuplicateSkill, Frontmatter, ScanOptions, ScanResult, SkillRecord } from './types.js';
 
@@ -79,10 +80,24 @@ async function walk(root: string, extraIgnore: string[], out: string[]): Promise
   }
 }
 
+async function explicitSkillNames(): Promise<Set<string>> {
+  const path = process.env.SKILLHUB_EXPLICIT_SKILLS_FILE
+    || join(homedir(), '.config', 'skillhub', 'explicit-skills.txt');
+  try {
+    const contents = await readFile(path, 'utf8');
+    return new Set(contents.split(/\r?\n/).map(line => line.trim())
+      .filter(line => line && !line.startsWith('#')));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    return new Set();
+  }
+}
+
 export async function scanSkills(options: ScanOptions): Promise<ScanResult> {
   const skills: SkillRecord[] = [];
   const broken: Array<{ path: string; reason: string }> = [];
   const seen = new Set<string>();
+  const explicitNames = await explicitSkillNames();
   // 同名多份不能静默遮蔽：先扫到的生效，其余记进 duplicates 并让 doctor/audit 报错。
   // 之前这里直接 `continue`，导致假的高版本能无声盖掉真源（2026-11-27 实测复现）。
   const shadowed = new Map<string, { kept: string; paths: string[]; reals: string[] }>();
@@ -119,7 +134,7 @@ export async function scanSkills(options: ScanOptions): Promise<ScanResult> {
       }
       const fm = parsed.data;
       const name = String(fm.name);
-      if (fm.discovery === 'explicit' && name !== options.explicitSkill) continue;
+      if ((fm.discovery === 'explicit' || explicitNames.has(name)) && name !== options.explicitSkill) continue;
       if (seen.has(name)) {
         const entry = shadowed.get(name);
         if (entry) {
