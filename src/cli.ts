@@ -124,13 +124,18 @@ async function main(): Promise<void> {
     const child = spawnSync(program, args, { stdio: 'inherit' });
     if (child.error) throw child.error;
     const outcome = child.status === 0 ? 'success' : 'failed';
-    const store = new UsageStore();
-    try {
-      store.record({ skill: name, outcome, agent: process.env.CS_AGENT ?? '', session: sessionID() });
-    } finally {
-      store.close();
-    }
     process.exitCode = child.status ?? 1;
+    try {
+      const store = new UsageStore();
+      try {
+        store.record({ skill: name, outcome, agent: process.env.CS_AGENT ?? '', session: sessionID() });
+      } finally {
+        store.close();
+      }
+    } catch {
+      process.stderr.write('SkillHub could not save the execution result.\n');
+      return;
+    }
     await sendWebControl(4319, { action: 'refresh', message: `执行结果：${name} (${outcome})` });
     return;
   }

@@ -76,3 +76,16 @@ test('Codex collects completed body reads incrementally and ignores pre-enable s
   assert.deepEqual(read().map(event => [event.skill, event.agent, event.session]), [['demo', 'codex', session]]);
   assert.equal(read().length, 1);
 });
+
+test('an unavailable telemetry store preserves the actual command exit status', () => {
+  const root = mkdtempSync(join(tmpdir(), 'skillhub-unavailable-'));
+  const file = join(root, 'not-a-directory');
+  writeFileSync(file, '');
+  for (const code of [0, 17]) {
+    const result = spawnSync(process.execPath, ['dist/cli.js', 'run', 'demo', '--', process.execPath, '-e', 'process.exit(' + code + ')'], {
+      env: { ...process.env, SKILLHUB_DATA_DIR: file }, encoding: 'utf8',
+    });
+    assert.equal(result.status, code);
+    assert.match(result.stderr, /could not save the execution result/);
+  }
+});
