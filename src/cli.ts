@@ -65,7 +65,8 @@ interface Opts {
 }
 
 function parseArgs(argv: string[]): Opts {
-  const [command = 'help', ...rest] = argv;
+  const [entry = 'help', ...rest] = argv;
+  const command = entry === '_record-read' ? 'record-read' : entry;
   const opts: Opts = { command, positionals: [], roots: [], json: false, port: 4319, flags: {} };
   const valueFlags = new Set(['--root', '--port', '--outcome', '--problem', '--agent', '--session', '--skill', '--note']);
   for (let i = 0; i < rest.length; i += 1) {

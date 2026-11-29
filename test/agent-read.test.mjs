@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -28,6 +28,23 @@ test('successful skill-body receipt is deduplicated and kept out of execution st
     assert.equal(store.reads('demo', 's1').length, 1);
     assert.deepEqual(store.stats(), []);
   } finally { store.close(); }
+});
+
+test('both read commands silently record one cli event per invocation', t => {
+  const root = mkdtempSync(join(tmpdir(), 'skillhub-read-alias-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const env = { ...process.env, HOME: root, SKILLHUB_DATA_DIR: root };
+  const run = (...args) => spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'dist/cli.js', ...args], { env, encoding: 'utf8' });
+  for (const command of ['record-read', '_record-read']) {
+    const result = run(command, 'demo', '--agent', 'adapter', '--session', command);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr, '');
+    const reads = run('reads', '--skill', 'demo', '--session', command, '--json');
+    assert.equal(reads.status, 0, reads.stderr);
+    assert.deepEqual(JSON.parse(reads.stdout).map(({ skill, agent, session, source }) =>
+      ({ skill, agent, session, source })), [{ skill: 'demo', agent: 'adapter', session: command, source: 'cli' }]);
+  }
 });
 
 test('run records the command exit status separately and scanning generates no events', () => {
