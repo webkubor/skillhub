@@ -2,11 +2,9 @@
  * 默认扫描根与排除前缀。
  *
  * 顺序有意义：先扫到的同名 Skill 生效，后面的只记进 duplicates。
- * 所以「本仓薄插件」必须排在 CS 仓旧厚入口之前。
  */
 export const DEFAULT_ROOTS = [
-  '~/dev/agent-infra',               // 本仓薄插件优先，盖掉 CS 仓里的旧厚入口
-  '~/dev/cs/CortexOS/skills',
+  '~/dev/agent-infra',
   '~/dev/agent-skills/writing-standard-skills/skills',
   '~/dev/agent-skills',
   '~/dev/visual/ui-craft/skills',

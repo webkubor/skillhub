@@ -13,7 +13,7 @@ interface HookReceipt {
 }
 
 export function sessionID(): string {
-  return process.env.CS_SESSION || process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID ||
+  return process.env.SKILLHUB_SESSION || process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID ||
     process.env.CLAUDE_CODE_SESSION_ID || '';
 }
 

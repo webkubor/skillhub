@@ -16,13 +16,14 @@ import { createHandler } from './web.js';
 import { DEFAULT_ALLOWED_DUPLICATES, DEFAULT_EXCLUDES, DEFAULT_ROOTS } from './roots.js';
 import type { ScanResult } from './types.js';
 
-const HELP = `skillhub — local Skill hub CLI (independent of CS)
+const HELP = `skillhub — local Skill hub CLI
 
 Usage:
   skillhub scan [--root <dir>] ... [--json]
   skillhub doctor [--root <dir>] ...
   skillhub audit [--root <dir>] ... [--json]            # 上架前安全与口径冲突门禁（存在阻断返回退出码 1）
   skillhub use <skill> --outcome success|partial|failed [--agent <id>] [--session <id>] [--problem <text>]
+  skillhub record-read <skill> [--agent <id>] [--session <id>]
   skillhub reads [--skill <name>] [--session <id>] [--json]
   skillhub run <skill> -- <command> [args...]           # record the actual command outcome
   skillhub stats [--skill <name>] [--json]
@@ -50,8 +51,8 @@ Options:
   --note <text>    lifecycle reason
 
 Notes:
-  skillhub is the source of truth for skill management. CS is a thin consumer.
-  Telemetry lives in local SQLite (SKILLHUB_DATA_DIR to override), never in CS.
+  skillhub is the source of truth for skill management.
+  Telemetry lives in local SQLite (SKILLHUB_DATA_DIR to override).
 `;
 
 interface Opts {
@@ -129,7 +130,7 @@ async function main(): Promise<void> {
     try {
       const store = new UsageStore();
       try {
-        store.record({ skill: name, outcome, agent: process.env.CS_AGENT ?? '', session: sessionID() });
+        store.record({ skill: name, outcome, agent: process.env.SKILLHUB_AGENT ?? '', session: sessionID() });
       } finally {
         store.close();
       }
@@ -241,11 +242,11 @@ async function main(): Promise<void> {
     await sendWebControl(opts.port, { action: 'refresh', message: `记录调用：${skill} (${outcome})` });
     return;
   }
-  if (opts.command === 'reads' || opts.command === '_record-read') {
+  if (opts.command === 'reads' || opts.command === 'record-read') {
     const store = new UsageStore();
     try {
-      if (opts.command === '_record-read') {
-        store.recordRead({ skill: opts.positionals[0], agent: opts.flags.agent ?? '', session: opts.flags.session ?? '', source: 'cs-show' });
+      if (opts.command === 'record-read') {
+        store.recordRead({ skill: opts.positionals[0], agent: opts.flags.agent ?? '', session: opts.flags.session ?? '', source: 'cli' });
       } else {
         collectCodexReads(store);
         collectLocalAgentReads(store);

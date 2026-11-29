@@ -68,7 +68,7 @@ export function AnalyticsView({
             {reads.map((read, index) => (
               <li key={index} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-xs">
                 <span className="font-medium">{read.skill}</span>
-                <span className="text-[var(--fg-muted)]">{read.source === 'cs-show' ? 'CS' : read.agent}</span>
+                <span className="text-[var(--fg-muted)]">{read.agent || read.source}</span>
                 <time className="ml-auto text-[var(--fg-muted)]" dateTime={read.created_at}>{formatShortTime(read.created_at)}</time>
               </li>
             ))}

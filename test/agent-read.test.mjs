@@ -32,7 +32,7 @@ test('successful skill-body receipt is deduplicated and kept out of execution st
 
 test('run records the command exit status separately and scanning generates no events', () => {
   const root = mkdtempSync(join(tmpdir(), 'skillhub-run-'));
-  const env = { ...process.env, SKILLHUB_DATA_DIR: root, CS_SESSION: 'real-exit' };
+  const env = { ...process.env, SKILLHUB_DATA_DIR: root, SKILLHUB_SESSION: 'real-exit' };
   const run = (...args) => spawnSync(process.execPath, ['dist/cli.js', ...args], { env, encoding: 'utf8' });
   assert.equal(run('scan', '--root', root).status, 0);
   assert.deepEqual(JSON.parse(run('reads', '--json').stdout), []);

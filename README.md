@@ -29,7 +29,7 @@ skillhub serve --port 4319
 - **查使用。** 用 `skillhub use` 登记任务结果，之后可按技能、Agent 或时间查看。零条记录表示还没有登记结果。
 - **做清理。** 先用 `skillhub doctor` 找格式问题，用 `skillhub audit` 检查发布风险，再决定归档哪些技能。
 
-技能正文保留在原仓库，使用记录保存在本机 SQLite。CS 用户可通过 [skillhub-ops](integrations/cs/skillhub-ops/SKILL.md) 访问同一套工具。
+技能正文保留在原仓库，使用记录保存在本机 SQLite。
 
 ## 命令
 | 命令 | 用途 |
@@ -54,17 +54,16 @@ skillhub serve --port 4319
 
 ## 文档
 - [DESIGN.md](DESIGN.md)：Bloom OKLCH 视觉体系、品牌 Logo 与组件契约。
-- [ADR-001 技术决策](docs/adr-001-tech-stack.md)：为什么保持轻量栈、CS 为什么只做消费端。
-- [CS 集成契约](docs/cs-integration.md)：薄消费边界与接入方式。
+- [ADR-001 技术决策](docs/adr-001-tech-stack.md)：为什么使用本地 SQLite 与独立 CLI。
 - [SkillPay 合同审阅](docs/skillpay-contract-notes.md)：售卖自有 SKILL 的边界、开源/闭源切换的法律含义与上架清单。
 - [线上分发平台清单](docs/distribution-platforms.md)：腾讯云 SkillHub / 支付宝 SkillPay，仅登记未接入。
 - [SKILL.md](SKILL.md)：给 Agent 的用法说明。
 
 ### 自动记录技能读取
 
-有本机 SkillHub CLI 后，运行 `node integrations/agent-hooks/install.mjs` 注册 Claude Code 的成功工具回执钩子，并启用 Codex 本地会话回执采集。Claude Code 在新会话加载配置，Codex 在查看读取记录或刷新控制台时增量采集启用之后的新回执。CS 在 `cs skill show` 成功输出正文后由 CLI 转发读取事件。直接文件读取需要工具回执含可核对的正文。读取表仅保留技能名、来源、会话、时间和去重键，不复制正文。扫描、列目录、仅出现在技能清单中的条目不会产生事件。
+有本机 SkillHub CLI 后，运行 `node integrations/agent-hooks/install.mjs` 注册 Claude Code 的成功工具回执钩子，并启用 Codex 本地会话回执采集。Claude Code 在新会话加载配置，Codex 在查看读取记录或刷新控制台时增量采集启用之后的新回执。外部工具成功返回技能正文后可调用 `skillhub record-read <skill> --agent <id> --session <id>`，记录来源为 `cli`。直接文件读取需要工具回执含可核对的正文。读取表仅保留技能名、来源、会话、时间和去重键，不复制正文。扫描、列目录、仅出现在技能清单中的条目不会产生事件。
 
-`skillhub reads --json` 显示读取。执行有明确验收命令的技能时，用 `skillhub run <技能名> -- <命令> [参数...]` 承载该步骤，命令的退出状态生成单独的结果，`skillhub stats --json` 查看。普通会话结束不推定技能结果。控制台的「调用分析」分别显示最近读取和执行结果。
+`skillhub reads --json` 显示读取。执行有明确验收命令的技能时，用 `skillhub run <技能名> -- <命令> [参数...]` 承载该步骤，可用 `SKILLHUB_AGENT` 和 `SKILLHUB_SESSION` 指定身份，命令的退出状态生成单独的结果，`skillhub stats --json` 查看。普通会话结束不推定技能结果。控制台的「调用分析」分别显示最近读取和执行结果。
 
 
 同一个安装命令也启用 Hermes、DSH 和 Antigravity 的本机读取采集。打开「调用分析」或执行 `skillhub reads` 时，读取启用之后的 Hermes 会话数据库、DSH 会话日志和 Antigravity 完整转录。DSH 在没有内置 Zstandard 解码的 Node 版本上需要 `zstd` 在 PATH 中。每条读取都要能与成功返回的正文核对。已有会话记录无需迁移，技能正文和工具输出不会写入 SkillHub 数据库。

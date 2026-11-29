@@ -10,11 +10,11 @@ test('installer restores locked dependencies and verifies startup before publish
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const repo = join(root, 'repo');
   const bin = join(root, 'bin');
-  const env = { ...process.env, HOME: root, SKILLHUB_INSTALL_DIR: bin, CORTEXOS_DIR: root,
-    SKILLHUB_SKIP_CS_REGISTER: '0', npm_config_offline: 'true', npm_config_cache: join(root, 'cache') };
+  const env = { ...process.env, HOME: root, SKILLHUB_INSTALL_DIR: bin,
+    npm_config_offline: 'true', npm_config_cache: join(root, 'cache') };
   const run = (cmd, args) => spawnSync(cmd, args, { cwd: repo, env, encoding: 'utf8' });
   const ok = result => assert.equal(result.status, 0, result.stderr);
-  for (const dir of ['dist', 'fixture', 'integrations/cs']) mkdirSync(join(repo, dir), { recursive: true });
+  for (const dir of ['dist', 'fixture']) mkdirSync(join(repo, dir), { recursive: true });
   copyFileSync(new URL('../install.sh', import.meta.url), join(repo, 'install.sh'));
   writeFileSync(join(repo, 'package.json'), JSON.stringify({
     name: 'install-test', type: 'module', dependencies: { 'fixture-lib': 'file:./fixture' }
@@ -34,13 +34,10 @@ test('installer restores locked dependencies and verifies startup before publish
   assert.ok(existsSync(marker), 'healthy dependencies must not be reinstalled');
 
   const launcher = join(bin, 'skillhub');
-  const registry = join(root, 'var/skill-roots.txt');
   writeFileSync(launcher, 'existing launcher');
-  rmSync(registry);
   writeFileSync(join(repo, 'dist/cli.js'), 'process.exit(42);');
   const failed = install();
   assert.equal(failed.status, 42, failed.stderr);
   assert.doesNotMatch(failed.stdout, /installed:/);
   assert.equal(readFileSync(launcher, 'utf8'), 'existing launcher');
-  assert.equal(existsSync(registry), false);
 });

@@ -2,7 +2,7 @@
 
 ## 这是什么
 
-独立仓库维护的本地 SkillHub：扫描、统计、doctor、本地管理网页。CS 不直接参与 Skills 管理，也不作为本仓的迁移源；只允许薄入口能读能用。
+独立仓库维护的本地 SkillHub：扫描、统计、doctor、本地管理网页。
 
 ## 关键文件
 
@@ -12,7 +12,7 @@
 - `src/usage.ts`：本地 SQLite：使用记录、生命周期、来源可见性。
 - `src/profile.ts`：每个 Skill 的版本、生命周期、来源、频次、agent 聚合档案。
 - `DESIGN.md`：本地网页设计契约；改 UI 前先读。
-- `SKILL.md`：给 Agent 的接入说明（CS 插件薄入口）。
+- `SKILL.md`：给 Agent 的接入说明。
 - `test/`：node:test 测试。
 
 ## 常用命令
