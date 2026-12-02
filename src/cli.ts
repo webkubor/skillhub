@@ -12,7 +12,6 @@ import { checkCliStatus } from './cli-status.js';
 import { buildRelations, currentGithubAccount, publicRepos } from './relations.js';
 import { UsageStore, LIFECYCLE_STATUSES, VISIBILITY_STATUSES, type LifecycleStatus, type VisibilityStatus } from './usage.js';
 import { buildProfiles } from './profile.js';
-import { createHandler } from './web.js';
 import { DEFAULT_ALLOWED_DUPLICATES, DEFAULT_EXCLUDES, DEFAULT_ROOTS } from './roots.js';
 import type { ScanResult } from './types.js';
 
@@ -112,6 +111,7 @@ function renderText(result: ScanResult): string {
 }
 
 async function serve(opts: Opts): Promise<void> {
+  const { createHandler } = await import('./web.js');
   const roots = opts.roots.length ? opts.roots : DEFAULT_ROOTS;
   const handler = await createHandler(roots);
   const server = createServer(handler);
