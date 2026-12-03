@@ -7,6 +7,7 @@ import { agentRead, sessionID } from './agent-read.js';
 import { createServer } from 'node:http';
 import { auditSkills } from './audit.js';
 import { buildGuildExport } from './export.js';
+import { publishToGuild } from './publish.js';
 import { sendWebControl } from './cli-control.js';
 import { doctor, scanSkills } from './scan.js';
 import { checkCliStatus } from './cli-status.js';
@@ -32,6 +33,7 @@ Usage:
   skillhub agents [--skill <name>] [--json]             # 按 agent 聚合使用次数
   skillhub profile [<skill>] [--json]                   # 每个 Skill 的版本+生命周期+使用档案
   skillhub export-guild [--json]                        # 只导出已开放且通过门禁的 Skill，供 Agent Guild 发布
+  skillhub publish-guild [--json]                       # 导出并发布到 Agent Guild（需 GUILD_INGEST_TOKEN）
   skillhub lifecycle <skill> <status> [--note <text>]   # draft|active|deprecated|archived
   skillhub visibility <skill> open|closed [--note <text>] # 本地开源/闭源口径，不改远端仓库
   skillhub status [--json]          # gh/glab CLI 登录状态小灯
@@ -50,6 +52,7 @@ Options:
   --session <id>   caller session id
   --skill <name>   filter stats/problems to one skill
   --note <text>    lifecycle reason
+  --endpoint <url> Agent Guild ingest endpoint (default: https://agent-team.museav.top/api/ingest/skills)
 
 Notes:
   skillhub is the source of truth for skill management.
@@ -69,7 +72,7 @@ function parseArgs(argv: string[]): Opts {
   const [entry = 'help', ...rest] = argv;
   const command = entry === '_record-read' ? 'record-read' : entry;
   const opts: Opts = { command, positionals: [], roots: [], json: false, port: 4319, flags: {} };
-  const valueFlags = new Set(['--root', '--port', '--outcome', '--problem', '--agent', '--session', '--skill', '--note']);
+  const valueFlags = new Set(['--root', '--port', '--outcome', '--problem', '--agent', '--session', '--skill', '--note', '--endpoint']);
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (valueFlags.has(arg)) {
@@ -334,7 +337,7 @@ async function main(): Promise<void> {
     } finally { store.close(); }
     return;
   }
-  if (opts.command === 'export-guild') {
+  if (opts.command === 'export-guild' || opts.command === 'publish-guild') {
     const result = await loadResult(opts.roots);
     const store = new UsageStore();
     try {
@@ -360,6 +363,13 @@ async function main(): Promise<void> {
         return;
       }
       const exported = buildGuildExport(result.skills, profiles, report, 'public');
+      if (opts.command === 'publish-guild') {
+        const token = process.env.GUILD_INGEST_TOKEN ?? '';
+        const endpoint = opts.flags.endpoint ?? 'https://agent-team.museav.top/api/ingest/skills';
+        const published = await publishToGuild(exported, token, endpoint, 'public');
+        process.stdout.write(`${JSON.stringify({ export: exported, publish: published }, null, 2)}\n`);
+        return;
+      }
       if (opts.json) {
         process.stdout.write(`${JSON.stringify(exported, null, 2)}\n`);
       } else {
