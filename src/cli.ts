@@ -6,6 +6,7 @@ import { collectCodexReads } from './codex-reads.js';
 import { agentRead, sessionID } from './agent-read.js';
 import { createServer } from 'node:http';
 import { auditSkills } from './audit.js';
+import { buildGuildExport } from './export.js';
 import { sendWebControl } from './cli-control.js';
 import { doctor, scanSkills } from './scan.js';
 import { checkCliStatus } from './cli-status.js';
@@ -30,6 +31,7 @@ Usage:
   skillhub frequency [days] [--skill <name>] [--json]   # 近 N 天频次（默认 7）
   skillhub agents [--skill <name>] [--json]             # 按 agent 聚合使用次数
   skillhub profile [<skill>] [--json]                   # 每个 Skill 的版本+生命周期+使用档案
+  skillhub export-guild [--json]                        # 只导出已开放且通过门禁的 Skill，供 Agent Guild 发布
   skillhub lifecycle <skill> <status> [--note <text>]   # draft|active|deprecated|archived
   skillhub visibility <skill> open|closed [--note <text>] # 本地开源/闭源口径，不改远端仓库
   skillhub status [--json]          # gh/glab CLI 登录状态小灯
@@ -330,6 +332,44 @@ async function main(): Promise<void> {
         process.stdout.write(`${profiles.map(p => `${p.name}@${p.version ?? '?'} [${p.lifecycle}/${p.visibility}] uses=${p.total_uses} 7d=${p.uses_7d} 30d=${p.uses_30d} agents=${p.unique_agents}`).join('\n')}\n`);
       }
     } finally { store.close(); }
+    return;
+  }
+  if (opts.command === 'export-guild') {
+    const result = await loadResult(opts.roots);
+    const store = new UsageStore();
+    try {
+      const profiles = buildProfiles(result.skills, store);
+      const profileMap = new Map(profiles.map((p) => [p.name, p]));
+      const account = await currentGithubAccount();
+      const pub = account ? await publicRepos(account) : null;
+      const relations = await buildRelations(result.skills, account ?? '', pub ?? undefined);
+      const relationMap = new Map(relations.map((r) => [r.skill, r]));
+      const report = auditSkills(result.skills.map(s => ({
+        name: s.name,
+        description: s.description,
+        version: s.version,
+        origin: s.origin,
+        path: s.path,
+        publish: s.publish,
+        visibility: profileMap.get(s.name)?.visibility ?? (s.origin.startsWith('opensource:') ? 'open' : 'closed'),
+        relation: relationMap.get(s.name)?.relation ?? 'unlinked',
+      })), result.duplicates);
+      if (!report.ok) {
+        process.stderr.write('SkillHub audit 有阻断项，拒绝导出。先跑 skillhub audit --json。\n');
+        process.exitCode = 1;
+        return;
+      }
+      const exported = buildGuildExport(result.skills, profiles, report, 'public');
+      if (opts.json) {
+        process.stdout.write(`${JSON.stringify(exported, null, 2)}\n`);
+      } else {
+        for (const s of exported.exported) process.stdout.write(`${s.slug}\t${s.version}\t${s.license}\n`);
+        for (const b of exported.blocked) process.stderr.write(`blocked ${b.skill}: ${b.reason}\n`);
+      }
+      process.exitCode = exported.ok ? 0 : 1;
+    } finally {
+      store.close();
+    }
     return;
   }
   if (opts.command === 'relations') {
