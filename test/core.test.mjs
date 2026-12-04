@@ -92,7 +92,8 @@ test('install symlinks own skills, expands collections, skips third-party, never
   assert.equal(clash.status, 1);
   assert.equal(lstatSync(join(s.home, '.codex', 'skills', 'alpha')).isSymbolicLink(), false);
 
-  assert.equal(s.run(['install', 'alpha', '--target', 'claude', '--uninstall']).status, 0);
+  const un = s.run(['install', 'alpha', '--target', 'claude', '--uninstall']);
+  assert.equal(un.status, 0, `uninstall stdout=${un.stdout} stderr=${un.stderr}`);
   assert.equal(existsSync(join(s.home, '.claude', 'skills', 'alpha')), false);
 });
 
