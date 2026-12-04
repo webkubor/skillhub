@@ -135,6 +135,8 @@ export function loadOrigins(path = originsFilePath()): OriginRegistry {
 /** 写侧车（临时文件 + rename，避免半截文件）。 */
 export function saveOrigins(reg: OriginRegistry, path = originsFilePath()): void {
   reg.version = 1;
+  // 按 key 排序落盘：多台机器各自追加时 diff 稳定，跨机同步的合并结果也是这个顺序。
+  reg.origins = Object.fromEntries(Object.entries(reg.origins).sort(([a], [b]) => a.localeCompare(b)));
   mkdirSync(dirname(path), { recursive: true });
   const tmp = `${path}.tmp-${process.pid}`;
   writeFileSync(tmp, `${JSON.stringify(reg, null, 2)}\n`);

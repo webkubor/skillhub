@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0 (2026-12-04)
+
+个人配置跨机同步：origins / scopes 搬进 `~/.config/skillhub` 后，不再跟着 CortexOS 的 git 同步到其他机器，这一版补上。
+
+- 新增 `sync init <私有远端>`：把 `~/.config/skillhub` 做成 git 仓并接上 owner 自己的私有远端。只同步 `skill-origins.json`、`skill-scopes.json`、`company-traces.txt`、`explicit-skills.txt`；`roots*.txt` 是本机目录布局，每台机器各自维护。第二台机器接入时先备份本机文件，两边都有的同一条目以远端为准，本机独有的条目合并后推上去。
+- 新增 `sync`：提交本机改动 → 拉远端 → 推回。合并按条目进行（origins 按 key、scopes 按 name、txt 按行），两台机器同时追加不会冲突；同一条目两边改得不一样才中止合并、保留本机文件并退出 1，不强推。
+- `update` 顺带跑一次配置同步，结果写进 `autoupdate-last.json` 的 `sync` 字段；`--no-sync` 关掉。未启用同步时只记 `not-configured`，不算失败。
+- `origin` 登记落盘按 key 排序，让多机 diff 稳定。
+
+关联：webkubor/skillhub#7
+
 ## 1.1.0 (2026-12-04)
 
 skill 管理整体归集到 skillhub：此前根清单、版本、安装、同步、评测散在 CortexOS（`cs skill` 十几个子命令）和一个写死仓库列表的 launchd 脚本里，各算各的数。

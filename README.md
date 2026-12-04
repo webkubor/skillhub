@@ -50,7 +50,9 @@ skillhub serve --port 4319
 | `list` / `show <name>` / `search <kw>` | 列 skill、看全文（记一次读取）、关键词搜索；`--plain` 只出名字 |
 | `init <name>` | 在当前目录按模板建 skill（SKILL.md + evals + CHANGELOG） |
 | `install [name\|集合名] [--target] [--copy\|--check\|--uninstall\|--list]` | 把自维护 skill 软链进各 Agent 运行时目录；第三方根不分发；他人同名安装保留不覆盖 |
-| `update [--dry-run]` | 所有 skill 仓只快进同步上游；有未推送/未提交的跳过留人处理 |
+| `update [--dry-run] [--no-sync]` | 所有 skill 仓只快进同步上游；有未推送/未提交的跳过留人处理；顺带跑一次 `sync` |
+| `sync init <私有远端>` | 把 `~/.config/skillhub` 接到你自己的私有 git 仓，用于跨机同步 origins / scopes / company-traces / explicit-skills（roots*.txt 不同步） |
+| `sync [--dry-run]` | 提交本机改动、按条目合并远端、推回；同一条目两边改得不同才冲突，冲突时中止且不强推 |
 | `progress [--json] [--fetch]` | 每个 skill 仓的版本、tag、与上游差距、未提交、契约欠账；网页「仓库进度」页同源 |
 | `validate` / `bump` / `debt` | 契约校验、SemVer 升级（默认预览，`--write` 落地）、版本欠账（只对登记根算） |
 | `snapshot` / `diff` / `pack` | 整改前快照、对比快照、确定性 `.skill` 发布包（`publish: never`、`scope: company`、公司痕迹门禁） |
