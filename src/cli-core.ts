@@ -13,6 +13,7 @@ import { DEFAULT_ALLOWED_DUPLICATES, DEFAULT_EXCLUDES, DEFAULT_ROOTS } from './r
 import { scanSkills } from './scan.js';
 import { applySkillRegistries } from './origin.js';
 import { UsageStore } from './usage.js';
+import { renderSync, runMergeDriver, runSync, runSyncInit } from './sync.js';
 
 export const CORE_HELP = `
 Catalog & lifecycle (自 cs skill 迁入):
@@ -24,7 +25,9 @@ Catalog & lifecycle (自 cs skill 迁入):
   skillhub search <keyword> [--plain]
   skillhub init <name> [--author <a>] [--category <c>]  # 在当前目录从模板建 skill
   skillhub install [name|集合名 ...] [--target <rt>] [--copy] [--list] [--check] [--uninstall]
-  skillhub update [--dry-run] [--json]                  # 所有 skill 仓只快进同步上游
+  skillhub update [--dry-run] [--no-sync] [--json]      # 所有 skill 仓只快进同步上游，并顺带做配置同步
+  skillhub sync [--dry-run] [--json]                    # 个人配置（origins/scopes/traces/explicit）跨机同步
+  skillhub sync init <私有远端 git 地址>                 # 把 ~/.config/skillhub 接到私有同步仓（roots*.txt 不同步）
   skillhub progress [--json] [--fetch]                  # 每个 skill 仓的版本 / tag / 同步 / 欠账
 `;
 
@@ -160,10 +163,19 @@ async function dispatch(command: string, argv: string[]): Promise<boolean> {
       return true;
     }
     case 'update': {
-      const report = runUpdate({ dryRun: a.bools.has('dry-run'), log: json ? () => {} : (s) => out(s + '\n') });
+      const report = runUpdate({ dryRun: a.bools.has('dry-run'), noSync: a.bools.has('no-sync'), log: json ? () => {} : (s) => out(s + '\n') });
       if (json) out(JSON.stringify(report, null, 2) + '\n');
       else if (!report.updated.length && !report.skipped.length && !report.errors.length) out('所有 skill 仓已是最新\n');
       if (report.errors.length) process.exitCode = 1; // fetch/快进失败要让 launchd/CI 看得见；skipped 是留人处理，不算失败
+      return true;
+    }
+    case 'sync': {
+      const sub = a.positionals[0];
+      if (sub === 'merge-driver') { process.exitCode = runMergeDriver(a.positionals.slice(1)); return true; }
+      if (sub && sub !== 'init') throw new Error(`未知子命令 sync ${sub}`);
+      const report = sub === 'init' ? runSyncInit(a.positionals[1] ?? '') : runSync({ dryRun: a.bools.has('dry-run') });
+      out(json ? JSON.stringify(report, null, 2) + '\n' : renderSync(report));
+      if (report.status !== 'ok' && report.status !== 'local-only') process.exitCode = 1; // 显式调用时未启用也算失败
       return true;
     }
     case 'progress': {

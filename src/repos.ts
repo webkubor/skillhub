@@ -4,6 +4,7 @@
  * 和 CortexOS 根清单不同步（漏了 dev-skills、product-skills，还留着已并仓的旧仓名）。
  * 现在仓库列表直接由根清单推出：每个根往上找 git 顶层，去重。
  */
+import { runSync, type SyncReport } from './sync.js';
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -37,13 +38,13 @@ function dataDir(): string {
   return process.env.SKILLHUB_DATA_DIR ?? join(process.env.HOME ?? homedir(), '.local', 'state', 'skillhub');
 }
 
-export interface UpdateReport { updatedAt: string; updated: string[]; skipped: string[]; errors: string[] }
+export interface UpdateReport { updatedAt: string; updated: string[]; skipped: string[]; errors: string[]; sync?: SyncReport }
 
 /**
  * 只做快进：本地有未推送提交、有未提交改动、不是 git 仓都跳过留给人处理，绝不覆盖。
  * 结果写 <data>/autoupdate-last.json，有变化时追加 <data>/autoupdate.log。
  */
-export function runUpdate(opts: { dryRun?: boolean; log?: (s: string) => void } = {}): UpdateReport {
+export function runUpdate(opts: { dryRun?: boolean; noSync?: boolean; log?: (s: string) => void } = {}): UpdateReport {
   const log = opts.log ?? (() => {});
   const report: UpdateReport = { updatedAt: new Date().toISOString(), updated: [], skipped: [], errors: [] };
   for (const r of skillRepos()) {
@@ -67,6 +68,12 @@ export function runUpdate(opts: { dryRun?: boolean; log?: (s: string) => void } 
   for (const l of report.updated) log(`  ✓ ${l}`);
   for (const l of report.skipped) log(`  ⚠ ${l}`);
   for (const l of report.errors) log(`  ✖ ${l}`);
+  // 个人配置（origins/scopes/…）跨机同步搭同一个循环；未启用时只记一笔，不算失败。
+  if (!opts.noSync) {
+    report.sync = runSync({ dryRun: opts.dryRun });
+    if (report.sync.status === 'conflict' || report.sync.status === 'error') report.errors.push(`配置同步 ${report.sync.status}：${report.sync.message ?? ''}`);
+    if (report.sync.status !== 'not-configured') log(`  ⇅ 配置同步 ${report.sync.status}${report.sync.pushed ? '（已推送）' : ''}${report.sync.pulled ? '（已拉取）' : ''}`);
+  }
   if (!opts.dryRun) {
     const dir = dataDir();
     mkdirSync(dir, { recursive: true });
