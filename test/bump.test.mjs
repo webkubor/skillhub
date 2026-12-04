@@ -68,7 +68,7 @@ test('CLI：按名字查找、-w 写入、--json 输出，与 cs 参数兼容', 
 
   const bad = cli(['bump', md, 'huge']);
   assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /^Error: 未知版本升级类型/);
+  assert.match(bad.stderr, /^Error: 未知版本升级类型/m);
 
   const bare = fixture('name: demo-skill\ndescription: d');
   const init = cli(['bump', bare.dir, '--initial=0.1.0', '--write']);

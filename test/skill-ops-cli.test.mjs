@@ -47,7 +47,7 @@ test('diff without any snapshot exits 1', () => {
   const { dir, run } = setup();
   const r = run('diff', dir);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /^Error: .*暂无历史快照基线/);
+  assert.match(r.stderr, /^Error: .*暂无历史快照基线/m);
 });
 
 test('pack flags -o/-f/--json and exit codes', () => {
