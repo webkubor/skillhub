@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ExternalLink,
   GitBranch,
+  GitCommitHorizontal,
   HelpCircle,
   Layers,
   Lock,
@@ -26,6 +27,7 @@ import type { AuditFinding, OverviewResponse, RepoRelation, SkillItem, Visibilit
 import { cn, formatPercent } from '@/lib/utils';
 import { AnalyticsView } from './analytics-view';
 import { OnboardingGuide } from './onboarding-guide';
+import { ProgressView } from './progress-view';
 import { SkillDrawer } from './skill-drawer';
 import { AgentBadge, AgentIcon, detectRuntimeAgents } from './ui/agent-badge';
 import { BrandLogo } from './ui/brand-logo';
@@ -277,6 +279,12 @@ export function Dashboard() {
               }
             />
             <SidebarItem
+              active={tab === 'progress'}
+              onClick={() => void setTab('progress')}
+              icon={<GitCommitHorizontal className="h-3.5 w-3.5" />}
+              label="仓库进度"
+            />
+            <SidebarItem
               active={tab === 'doctor'}
               onClick={() => void setTab('doctor')}
               icon={<CheckCircle2 className="h-3.5 w-3.5" />}
@@ -416,6 +424,7 @@ export function Dashboard() {
               {tab === 'skills' && (visFilter === 'open' ? '开源 Skills' : visFilter === 'closed' ? '闭源 Skills' : 'Skills')}
               {tab === 'analytics' && '调用统计'}
               {tab === 'relations' && '仓库映射'}
+              {tab === 'progress' && '仓库进度'}
               {tab === 'doctor' && '安全与诊断'}
             </h1>
             {summary && tab === 'skills' && (
@@ -687,6 +696,8 @@ export function Dashboard() {
               />
             </div>
           )}
+
+          {tab === 'progress' && <ProgressView />}
 
           {data && summary && tab === 'relations' && (
             <div className="overflow-x-auto">

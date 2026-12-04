@@ -1,21 +1,33 @@
 /**
- * 默认扫描根与排除前缀。
- *
- * 顺序有意义：先扫到的同名 Skill 生效，后面的只记进 duplicates。
+ * 排除前缀与有意同名。顺序有意义：先扫到的同名 Skill 生效，后面的只记进 duplicates。
  */
-export const DEFAULT_ROOTS = [
-  '~/dev/agent-infra',
-  '~/dev/agent-skills/writing-standard-skills/skills',
-  '~/dev/agent-skills',
-  '~/dev/visual/ui-craft/skills',
-  '~/.agents/skills',
-  '~/.claude/skills',
-  '~/.codex/skills',
-  '~/.gemini/config/skills',
-  '~/.dsh/skills',
-  '~/.cursor/skills',
-  '~/.config/opencode/skills',
-];
+import { BUILTIN_RUNTIMES, loadRoots, scanRoots } from './config.js';
+
+/**
+ * 默认扫描根：从唯一根清单（~/.config/skillhub/roots*.txt + 运行时目录）计算，见 config.ts。
+ * 2026-12-04 前这里是一份手写列表，和 CortexOS 的 var/skill-roots.txt 各写各的。
+ */
+export const DEFAULT_ROOTS: string[] = (() => {
+  try {
+    return scanRoots();
+  } catch (e) {
+    // runtimes.json 写坏不该让 help/全部命令崩：提示后用内置运行时表继续。
+    process.stderr.write(`skillhub: ${(e as Error).message}；改用内置运行时表\n`);
+    try {
+      return scanRoots({ ...loadRootsWithoutRuntimes(), runtimes: BUILTIN_RUNTIMES });
+    } catch {
+      return [];
+    }
+  }
+})();
+
+function loadRootsWithoutRuntimes() {
+  const prev = process.env.SKILLHUB_IGNORE_RUNTIMES_FILE;
+  process.env.SKILLHUB_IGNORE_RUNTIMES_FILE = '1';
+  try { return loadRoots(); } finally {
+    if (prev === undefined) delete process.env.SKILLHUB_IGNORE_RUNTIMES_FILE; else process.env.SKILLHUB_IGNORE_RUNTIMES_FILE = prev;
+  }
+}
 
 /**
  * 带 SKILL.md 但不是真源的目录（按 realpath 前缀排除）。

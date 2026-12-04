@@ -46,10 +46,20 @@ skillhub serve --port 4319
 | `profile [<skill>]` | 每个 Skill 的合并档案：版本、生命周期、总次数、7/30 天频次、agent 分布 |
 | `lifecycle <skill> <status>` | 设置生命周期 `draft\|active\|deprecated\|archived`，`--note` 写原因 |
 | `visibility <skill> open\|closed` | 设置本地开源/闭源口径，`--note` 写原因；不改 GitHub/LICENSE/外部商品配置 |
+| `roots [--json]` / `roots import <CortexOS>` | 唯一根清单：`~/.config/skillhub/roots.txt`（自维护）、`roots-third-party.txt`（第三方，只跟上游）；`import` 一次性从 CortexOS 旧位置导入 |
+| `list` / `show <name>` / `search <kw>` | 列 skill、看全文（记一次读取）、关键词搜索；`--plain` 只出名字 |
+| `init <name>` | 在当前目录按模板建 skill（SKILL.md + evals + CHANGELOG） |
+| `install [name\|集合名] [--target] [--copy\|--check\|--uninstall\|--list]` | 把自维护 skill 软链进各 Agent 运行时目录；第三方根不分发；他人同名安装保留不覆盖 |
+| `update [--dry-run]` | 所有 skill 仓只快进同步上游；有未推送/未提交的跳过留人处理 |
+| `progress [--json] [--fetch]` | 每个 skill 仓的版本、tag、与上游差距、未提交、契约欠账；网页「仓库进度」页同源 |
+| `validate` / `bump` / `debt` | 契约校验、SemVer 升级（默认预览，`--write` 落地）、版本欠账（只对登记根算） |
+| `snapshot` / `diff` / `pack` | 整改前快照、对比快照、确定性 `.skill` 发布包（`publish: never`、`scope: company`、公司痕迹门禁） |
+| `eval <skill>` | 评测集触发匹配 + 依赖契约（bins/anyBins/env） |
+| `origin` / `scope` | 来源与归属登记（`~/.config/skillhub/skill-origins.json`、`skill-scopes.json`） |
 | `serve` | Hono 单端口服务（托管极简侧栏 Next.js 控制台、REST API 与 `/api/events` SSE 推流） |
 | `ui <tab\|focus\|search\|theme\|refresh>` | 通过 SSE 实时遥控已打开的本地网页（切页、弹抽屉、过滤、换主题、刷新） |
 
-扫描默认覆盖源仓 + 全运行时目录（`~/.claude`、`~/.codex`、`~/.gemini`、`~/.agents`、`~/.dsh`、`~/.cursor`、`~/.config/opencode`），软链会跟随；同名按根顺序去重，独立仓优先。
+扫描根只来自唯一根清单：自维护根 → 第三方根 → 各 Agent 运行时目录（`skillhub runtimes` 查看），软链会跟随；同名按这个顺序去重，源码优先于安装副本。根清单、来源/归属登记、公司痕迹词表（`company-traces.txt`）都是个人机器登记，放 `~/.config/skillhub`（`SKILLHUB_CONFIG_DIR` 可改），不进本仓。
 `SKILLHUB_DATA_DIR` 可改 SQLite 位置；`--root` 可改扫描根（可重复）。
 
 ## 文档
