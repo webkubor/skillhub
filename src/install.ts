@@ -9,7 +9,7 @@
  * - 覆盖与卸载一律「挪而不删」，备份在 ~/.local/state/skill-install/install-backups。
  */
 import { randomUUID } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { loadRoots, runtimeDirs } from './config.js';
@@ -114,7 +114,7 @@ export function runInstall(opts: InstallOptions): number {
           const state = exists(dest) ? 'installed' : existsSync(t.dir) || t.create ? 'available' : 'directory absent';
           log(`  ${t.label}: ${state} -> ${dest}`);
         } else if (opts.uninstall) {
-          if (isOwnLink(dest, skill.dir)) { rmSync(dest); log(`  removed symlink: ${dest}`); }
+          if (isOwnLink(dest, skill.dir)) { unlinkSync(dest); log(`  removed symlink: ${dest}`); } // Linux 上 rmSync 对指向目录的软链报 EISDIR，软链一律 unlink
           else if (exists(dest) && !lstatSync(dest).isSymbolicLink() && isOwnCopy(dest, skill.dir)) { backup(dest, log); log(`  uninstalled copy (preserved in backups): ${dest}`); }
           else if (exists(dest)) { err(`error: ${t.label}: 无关的同名安装已保留: ${dest}`); failures++; }
           else log(`  not installed: ${dest}`);
