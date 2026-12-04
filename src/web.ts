@@ -15,9 +15,11 @@ import { getSkillGitDiff, getSkillGitHistory, isValidCommitRef } from './git-his
 import { buildProfiles } from './profile.js';
 import { buildRelations, currentGithubAccount, publicRepos } from './relations.js';
 import { doctor, scanSkills } from './scan.js';
+import { applySkillRegistries } from './origin.js';
 import { DEFAULT_ALLOWED_DUPLICATES, DEFAULT_EXCLUDES } from './roots.js';
 import type { AllowedDuplicate, ScanResult } from './types.js';
 import { UsageStore } from './usage.js';
+import { repoProgress } from './repos.js';
 
 const VisibilitySchema = z.object({
   skill: z.string().min(1),
@@ -49,7 +51,7 @@ export async function createApp(
   excludePrefixes: string[] = DEFAULT_EXCLUDES,
   allowedDuplicates: AllowedDuplicate[] = DEFAULT_ALLOWED_DUPLICATES,
 ) {
-  let cached: ScanResult = await scanSkills({ roots, excludePrefixes, allowedDuplicates });
+  let cached: ScanResult = applySkillRegistries(await scanSkills({ roots, excludePrefixes, allowedDuplicates }));
   const store = usage ?? new UsageStore();
   const account = await currentGithubAccount();
   const pub = account ? await publicRepos(account) : null;
@@ -163,7 +165,7 @@ export async function createApp(
   }
 
   const handleRefresh = async () => {
-    cached = await scanSkills({ roots, excludePrefixes, allowedDuplicates });
+    cached = applySkillRegistries(await scanSkills({ roots, excludePrefixes, allowedDuplicates }));
     relations = await buildRelations(cached.skills, account ?? '', pub ?? undefined);
     checkCliStatus(true);
     refreshedAt = new Date().toISOString();
@@ -175,6 +177,7 @@ export async function createApp(
     collectLocalAgentReads(store);
     return c.json(buildOverview());
   });
+  app.get('/api/progress', (c) => c.json(repoProgress({ fetch: c.req.query('fetch') === '1' })));
   app.get('/api/audit', (c) => c.json(buildOverview().audit));
   app.get('/api/scan', (c) => c.json(cached));
   app.get('/api/doctor', (c) => c.json(doctor(cached)));

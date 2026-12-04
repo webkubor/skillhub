@@ -1,6 +1,7 @@
 import type {
   LifecycleStatus,
   OverviewResponse,
+  ProgressResponse,
   SkillDiffResponse,
   SkillHistoryResponse,
   SkillSourceResponse,
@@ -60,4 +61,8 @@ export function triggerRefresh() {
   return request<{ ok: boolean; count: number; refreshedAt: string }>('/api/refresh', {
     method: 'POST',
   });
+}
+
+export function fetchProgress(): Promise<ProgressResponse> {
+  return request<ProgressResponse>('/api/progress');
 }

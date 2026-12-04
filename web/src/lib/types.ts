@@ -168,3 +168,25 @@ export interface SkillDiffResponse {
   to: string | null;
   diff: string;
 }
+
+export interface RepoProgress {
+  repo: string;
+  name: string;
+  thirdParty: boolean;
+  branch: string;
+  head: string;
+  tag: string;
+  ahead: number | null;
+  behind: number | null;
+  dirty: number;
+  skills: Array<{ name: string; version: string; issues: string[] }>;
+  tagMismatch: boolean;
+  debt: number;
+  lastUpdate: string;
+}
+
+export interface ProgressResponse {
+  generatedAt: string;
+  repos: RepoProgress[];
+  lastUpdate: { updatedAt: string; updated: string[]; skipped: string[]; errors: string[] } | null;
+}
