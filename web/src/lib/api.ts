@@ -1,5 +1,8 @@
 import type {
+  AgentRunMode,
+  AgentStatusResponse,
   LifecycleStatus,
+  LocalAgentId,
   OverviewResponse,
   ProgressResponse,
   SkillDiffResponse,
@@ -66,3 +69,29 @@ export function triggerRefresh() {
 export function fetchProgress(): Promise<ProgressResponse> {
   return request<ProgressResponse>('/api/progress');
 }
+
+export function fetchSkillPrompt(name: string, mode: AgentRunMode) {
+  return request<{ name: string; mode: AgentRunMode; prompt: string; cwd: string }>(
+    `/api/skills/${encodeURIComponent(name)}/prompt?mode=${mode}`,
+  );
+}
+
+export function fetchAgentStatus(fresh = false): Promise<AgentStatusResponse> {
+  return request<AgentStatusResponse>(`/api/agent/status${fresh ? '?fresh=1' : ''}`);
+}
+
+/** 每次执行现取一张一次性令牌，服务端用过即作废。 */
+export async function startAgentRun(skill: string, agent: LocalAgentId, mode: AgentRunMode) {
+  const { token } = await request<{ token: string }>('/api/agent/token');
+  return request<{ ok: true; runId: string; cwd: string }>('/api/agent/run', {
+    method: 'POST',
+    body: JSON.stringify({ skill, agent, mode, token, confirmFix: mode === 'fix' }),
+  });
+}
+
+export function cancelAgentRun(runId: string) {
+  return request<{ ok: boolean }>('/api/agent/cancel', { method: 'POST', body: JSON.stringify({ runId }) });
+}
+
+/** dashboard 的 /api/events 连接把 agent 事件转成这个窗口事件，面板订阅它。 */
+export const AGENT_EVENT = 'skillhub:agent';

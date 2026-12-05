@@ -17,6 +17,7 @@ import { useEffect, useState } from 'react';
 import { fetchSkillDiff, fetchSkillHistory, fetchSkillSource } from '@/lib/api';
 import type { AuditFinding, SkillItem } from '@/lib/types';
 import { cn, formatPercent, formatShortTime } from '@/lib/utils';
+import { AgentRunPanel } from './agent-run-panel';
 import { AgentBadge } from './ui/agent-badge';
 import { Badge, Button, Drawer, DrawerContent, StatusDot, Tabs, TabsContent, TabsList, TabsTrigger } from './ui/primitives';
 
@@ -114,11 +115,6 @@ export function SkillDrawer({
   };
 
   const telemetryCmd = `skillhub use ${skill.name} --outcome success --agent claude`;
-  const aiOptimizePrompt = findings.length
-    ? `请帮我修复本地 Skill「${skill.name}」（路径：${skill.path}）的以下审计问题：\n${findings
-        .map((f) => `- [${f.severity}] ${f.message}（建议：${f.suggestion}）`)
-        .join('\n')}\n修复后请运行 skillhub doctor 验证。`
-    : `请审阅本地 Skill「${skill.name}」（路径：${skill.path}）的 SKILL.md，优化触发描述与边界约束，保持精简可读。`;
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -177,22 +173,19 @@ export function SkillDrawer({
             </div>
           )}
 
-          {/* AI 自动化快捷操作 */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--fg-secondary)]">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--info)]" />
-              <span>AI 自动化快捷指令</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="default" size="sm" onClick={() => copyText('prompt', aiOptimizePrompt)}>
-                {copiedKey === 'prompt' ? <Check className="h-3 w-3 text-[var(--ok)]" /> : <Copy className="h-3 w-3" />}
-                <span>{copiedKey === 'prompt' ? '已复制 Prompt' : findings.length ? '复制 AI 修复 Prompt' : '复制 AI 优化 Prompt'}</span>
-              </Button>
-              <Button variant="subtle" size="sm" onClick={() => copyText('use', telemetryCmd)}>
+          {/* 本机 Agent 诊断 / 修复 */}
+          <div className="space-y-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--fg-secondary)]">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--info)]" />
+                <span>{findings.length ? `让 AI 修这 ${findings.length} 条审计问题` : '让 AI 审阅这个 Skill'}</span>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => copyText('use', telemetryCmd)}>
                 {copiedKey === 'use' ? <Check className="h-3 w-3 text-[var(--ok)]" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedKey === 'use' ? '已复制命令' : '复制遥测打点命令'}</span>
               </Button>
             </div>
+            <AgentRunPanel skill={skill.name} />
           </div>
 
           {/* 路径与仓库 */}

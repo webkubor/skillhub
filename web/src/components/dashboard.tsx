@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fetchOverview, triggerRefresh, updateVisibility } from '@/lib/api';
+import { AGENT_EVENT, fetchOverview, triggerRefresh, updateVisibility } from '@/lib/api';
 import type { AuditFinding, OverviewResponse, RepoRelation, SkillItem, VisibilityStatus } from '@/lib/types';
 import { cn, formatPercent } from '@/lib/utils';
 import { AnalyticsView } from './analytics-view';
@@ -110,6 +110,14 @@ export function Dashboard() {
 
     es.addEventListener('ready', () => setSseConnected(true));
     es.onerror = () => setSseConnected(false);
+
+    es.addEventListener('agent', (e) => {
+      try {
+        window.dispatchEvent(new CustomEvent(AGENT_EVENT, { detail: JSON.parse((e as MessageEvent).data) }));
+      } catch {
+        // ignore malformed event
+      }
+    });
 
     es.addEventListener('control', (e) => {
       try {

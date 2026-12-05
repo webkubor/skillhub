@@ -20,6 +20,18 @@ import { DEFAULT_ALLOWED_DUPLICATES, DEFAULT_EXCLUDES } from './roots.js';
 import type { AllowedDuplicate, ScanResult } from './types.js';
 import { UsageStore } from './usage.js';
 import { repoProgress } from './repos.js';
+import {
+  AGENT_IDS,
+  AgentRunner,
+  RUN_MODES,
+  TokenStore,
+  buildSkillPrompt,
+  checkRequestOrigin,
+  probeAgents,
+  skillWorkdir,
+  type AgentAvailability,
+  type AgentEvent,
+} from './agent-run.js';
 
 const VisibilitySchema = z.object({
   skill: z.string().min(1),
@@ -45,6 +57,15 @@ const ControlSchema = z.object({
 
 export type ControlEvent = z.infer<typeof ControlSchema>;
 
+const AgentRunSchema = z.object({
+  agent: z.enum(AGENT_IDS as [string, ...string[]]),
+  mode: z.enum(RUN_MODES as [string, ...string[]]),
+  skill: z.string().min(1),
+  token: z.string().min(1),
+  /** 修复会改文件，服务端也要求显式确认，不只靠页面弹窗。 */
+  confirmFix: z.boolean().optional(),
+});
+
 export async function createApp(
   roots: string[],
   usage?: UsageStore,
@@ -63,16 +84,29 @@ export async function createApp(
   const staticRoot = relative(process.cwd(), webOutDir) || '.';
 
   // Active SSE subscribers for CLI -> Web real-time control
-  const subscribers = new Set<(event: ControlEvent) => void>();
-  const broadcast = (event: ControlEvent) => {
+  const subscribers = new Set<(name: 'control' | 'agent', data: unknown) => void>();
+  const publish = (name: 'control' | 'agent', data: unknown) => {
     for (const send of subscribers) {
       try {
-        send(event);
+        send(name, data);
       } catch {
         subscribers.delete(send);
       }
     }
     return subscribers.size;
+  };
+  const broadcast = (event: ControlEvent) => publish('control', event);
+
+  // 网页一键调用本机 Agent：唯一会拉起子进程的入口，边界见 src/agent-run.ts 顶部说明
+  const tokens = new TokenStore();
+  const runner = new AgentRunner((evt: AgentEvent) => publish('agent', evt));
+  let agentProbe: { at: number; agents: AgentAvailability[] } | null = null;
+  const findSkill = (name: string) => cached.skills.find((s) => s.name === name);
+  const skillPrompt = (name: string, mode: 'diagnose' | 'fix') => {
+    const skill = findSkill(name);
+    if (!skill) return null;
+    const findings = buildOverview().audit.findings.filter((f) => f.skill === name);
+    return { skill, prompt: buildSkillPrompt(skill, findings, mode) };
   };
 
   const app = new Hono();
@@ -193,8 +227,8 @@ export async function createApp(
 
   app.get('/api/events', (c) => {
     return streamSSE(c, async (stream) => {
-      const send = (event: ControlEvent) => {
-        void stream.writeSSE({ event: 'control', data: JSON.stringify(event) });
+      const send = (name: 'control' | 'agent', data: unknown) => {
+        void stream.writeSSE({ event: name, data: JSON.stringify(data) });
       };
       subscribers.add(send);
       await stream.writeSSE({ event: 'ready', data: JSON.stringify({ connected: true, at: new Date().toISOString() }) });
@@ -281,6 +315,55 @@ export async function createApp(
     const row = store.setLifecycle(parsed.data.skill, parsed.data.status, parsed.data.note);
     broadcast({ action: 'refresh', message: `${parsed.data.skill} → ${parsed.data.status}` });
     return c.json(row);
+  });
+
+  app.get('/api/skills/:name/prompt', (c) => {
+    const mode = c.req.query('mode') === 'fix' ? 'fix' : 'diagnose';
+    const out = skillPrompt(decodeURIComponent(c.req.param('name')), mode);
+    if (!out) return c.json({ error: 'Skill not found' }, 404);
+    return c.json({ name: out.skill.name, mode, prompt: out.prompt, cwd: skillWorkdir(out.skill.path) });
+  });
+
+  app.get('/api/agent/status', (c) => {
+    if (!agentProbe || Date.now() - agentProbe.at > 30_000 || c.req.query('fresh') === '1') {
+      agentProbe = { at: Date.now(), agents: probeAgents() };
+    }
+    return c.json({ agents: agentProbe.agents, busy: runner.busy });
+  });
+
+  // 令牌只能被同源页面读到：跨站 fetch 拿不到响应体（无 CORS 头），DNS rebinding 由 Host 校验挡住
+  app.get('/api/agent/token', (c) => {
+    const check = checkRequestOrigin({ host: c.req.header('host'), origin: c.req.header('origin') }, false);
+    if (!check.ok) return c.json({ error: check.reason }, 403);
+    return c.json({ token: tokens.issue() });
+  });
+
+  app.post('/api/agent/run', async (c) => {
+    const check = checkRequestOrigin({ host: c.req.header('host'), origin: c.req.header('origin') }, true);
+    if (!check.ok) return c.json({ error: check.reason }, 403);
+    const parsed = AgentRunSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: 'Invalid payload', issues: parsed.error.issues }, 400);
+    if (!tokens.consume(parsed.data.token)) return c.json({ error: '令牌无效或已用过，刷新后重试' }, 403);
+    const { agent, mode, skill: name } = parsed.data as { agent: 'claude' | 'codex'; mode: 'diagnose' | 'fix'; skill: string };
+    if (mode === 'fix' && parsed.data.confirmFix !== true) return c.json({ error: '修复会改文件，需要显式确认' }, 400);
+    const out = skillPrompt(name, mode);
+    if (!out) return c.json({ error: `Skill not found: ${name}` }, 404);
+    if (runner.busy) return c.json({ error: '已有一个 Agent 任务在跑，等它结束或先取消' }, 409);
+    try {
+      const cwd = skillWorkdir(out.skill.path);
+      const runId = runner.start({ agent, mode, skill: name, prompt: out.prompt, cwd });
+      return c.json({ ok: true, runId, cwd });
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 400);
+    }
+  });
+
+  app.post('/api/agent/cancel', async (c) => {
+    const check = checkRequestOrigin({ host: c.req.header('host'), origin: c.req.header('origin') }, true);
+    if (!check.ok) return c.json({ error: check.reason }, 403);
+    const body = (await c.req.json().catch(() => null)) as { runId?: unknown } | null;
+    const ok = typeof body?.runId === 'string' && runner.cancel(body.runId);
+    return c.json({ ok }, ok ? 200 : 404);
   });
 
   app.post('/api/refresh', async (c) => {

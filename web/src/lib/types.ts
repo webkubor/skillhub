@@ -190,3 +190,23 @@ export interface ProgressResponse {
   repos: RepoProgress[];
   lastUpdate: { updatedAt: string; updated: string[]; skipped: string[]; errors: string[] } | null;
 }
+
+export type LocalAgentId = 'claude' | 'codex';
+export type AgentRunMode = 'diagnose' | 'fix';
+
+export interface AgentAvailability {
+  agent: LocalAgentId;
+  installed: boolean;
+  auth: 'ok' | 'fail' | 'unknown';
+  detail: string;
+}
+
+export interface AgentStatusResponse {
+  agents: AgentAvailability[];
+  busy: boolean;
+}
+
+export type AgentRunEvent =
+  | { runId: string; type: 'start'; agent: LocalAgentId; mode: AgentRunMode; skill: string; cwd: string }
+  | { runId: string; type: 'chunk'; text: string }
+  | { runId: string; type: 'end'; code: number | null; ok: boolean; hint?: string };

@@ -4,6 +4,7 @@ import { Check, Copy, Sparkles, Terminal, ShieldAlert, ArrowRight, X } from 'luc
 import { useState } from 'react';
 import type { OverviewResponse } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { AgentRunPanel } from './agent-run-panel';
 import { AgentBadge, detectRuntimeAgents } from './ui/agent-badge';
 import { Badge, Button, Card } from './ui/primitives';
 
@@ -43,6 +44,8 @@ export function OnboardingGuide({
   const auditErrors = data.audit?.errorCount ?? 0;
   const auditWarns = data.audit?.warnCount ?? 0;
 
+  // 一键调用本机 Agent 按单个 Skill 跑（工作目录要落在该 Skill 所在仓库），默认挑告警最先出现的那个
+  const targetSkill = data.audit?.findings?.[0]?.skill ?? data.skills[0]?.name ?? null;
   const telemetryCmd = `skillhub use ${firstSkill} --outcome success --agent ${selectedAgent}`;
   const aiFixPrompt =
     auditErrors + auditWarns > 0
@@ -165,6 +168,14 @@ export function OnboardingGuide({
 
         <div className="flex flex-wrap items-center gap-2">
           <CopyButton text={aiFixPrompt} label="复制 AI 自动巡检/修复 Prompt" />
+          {targetSkill && (
+            <div className="basis-full space-y-1.5 text-[11px] text-[var(--fg-muted)]">
+              <div>
+                或直接让本机 Agent 处理 <code className="font-mono text-[var(--fg-secondary)]">{targetSkill}</code>：
+              </div>
+              <AgentRunPanel skill={targetSkill} compact />
+            </div>
+          )}
           {auditErrors + auditWarns > 0 && (
             <Button variant="subtle" size="sm" onClick={() => onJumpTab('doctor')}>
               <ShieldAlert className="h-3.5 w-3.5 text-[var(--warn)]" />
