@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildCommand, buildSkillPrompt, checkRequestOrigin, renderClaudeLine, TokenStore } from '../dist/agent-run.js';
+import { buildCommand, buildSkillPrompt, checkRequestOrigin, FIX_ALLOWED_TOOLS, isAgentNoise, renderClaudeLine, TokenStore } from '../dist/agent-run.js';
 import { createApp } from '../dist/web.js';
 import { UsageStore } from '../dist/usage.js';
 
@@ -52,6 +52,11 @@ test('命令白名单：只有两种 agent 的固定模板，诊断只读、修�
   const cf = buildCommand('claude', 'fix', prompt, '/repo');
   assert.ok(cf.args.includes('acceptEdits'));
   assert.ok(!cf.args.some((a) => /bypass|dangerously/i.test(a)));
+  // 修复模式只额外放行只读验收命令，不放行任意 shell
+  for (const t of FIX_ALLOWED_TOOLS) assert.ok(cf.args.includes(t));
+  assert.ok(FIX_ALLOWED_TOOLS.every((t) => /^Bash\((skillhub (validate|doctor|eval)|git (diff|status)):\*\)$/.test(t)));
+  assert.ok(!cf.args.includes('Bash'));
+  assert.ok(!cd.args.includes('--allowedTools'));
 
   const xd = buildCommand('codex', 'diagnose', prompt, '/repo');
   assert.equal(xd.bin, 'codex');
@@ -72,6 +77,7 @@ test('提示词：诊断模式追加不改文件约束，修复模式与复制�
   assert.match(fix, /修复本地 Skill「demo」/);
   assert.match(fix, /缺版本号/);
   assert.doesNotMatch(fix, /只做诊断/);
+  assert.match(fix, /skillhub validate \/x\/demo`/);
   assert.match(buildSkillPrompt(skill, findings, 'diagnose'), /只做诊断：不要修改任何文件/);
 });
 
@@ -167,4 +173,10 @@ test('执行接口：跨站、无令牌、重放令牌、未确认修复、非�
     store.close?.();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('过滤 claude CLI 的内部诊断日志', () => {
+  assert.ok(isAgentNoise('[claude-code:unrecognized_model] {"model":"x"}'));
+  assert.ok(!isAgentNoise('→ Edit /a/SKILL.md'));
+  assert.ok(!isAgentNoise('[warn] 缺版本号'));
 });

@@ -99,7 +99,17 @@ export async function createApp(
 
   // 网页一键调用本机 Agent：唯一会拉起子进程的入口，边界见 src/agent-run.ts 顶部说明
   const tokens = new TokenStore();
-  const runner = new AgentRunner((evt: AgentEvent) => publish('agent', evt));
+  // 修复跑完后重扫一次并通知网页刷新，审计提示和 SKILL.md 预览才会反映 Agent 的改动
+  const fixRuns = new Set<string>();
+  const runner = new AgentRunner((evt: AgentEvent) => {
+    publish('agent', evt);
+    if (evt.type === 'start' && evt.mode === 'fix') fixRuns.add(evt.runId);
+    if (evt.type === 'end' && fixRuns.delete(evt.runId)) {
+      void handleRefresh()
+        .then(() => broadcast({ action: 'refresh', message: '修复已结束，已重新扫描' }))
+        .catch(() => undefined);
+    }
+  });
   let agentProbe: { at: number; agents: AgentAvailability[] } | null = null;
   const findSkill = (name: string) => cached.skills.find((s) => s.name === name);
   const skillPrompt = (name: string, mode: 'diagnose' | 'fix') => {

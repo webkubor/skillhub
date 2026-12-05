@@ -30,7 +30,7 @@ export function buildSkillPrompt(skill: { name: string; path: string }, findings
   const base = findings.length
     ? `请帮我修复本地 Skill「${skill.name}」（路径：${skill.path}）的以下审计问题：\n${findings
         .map((f) => `- [${f.severity}] ${f.message}（建议：${f.suggestion}）`)
-        .join('\n')}\n修复后请运行 skillhub doctor 验证。`
+        .join('\n')}\n修复后请直接运行 \`skillhub validate ${dirname(skill.path)}\` 验证（不要加管道或重定向），把输出和退出码写进结论。`
     : `请审阅本地 Skill「${skill.name}」（路径：${skill.path}）的 SKILL.md，优化触发描述与边界约束，保持精简可读。`;
   if (mode === 'fix') return base;
   return `${base}\n\n本次只做诊断：不要修改任何文件，只输出问题清单、原因和建议的具体改法。`;
@@ -38,13 +38,22 @@ export function buildSkillPrompt(skill: { name: string; path: string }, findings
 
 export const DIAGNOSE_DENIED_TOOLS = ['Edit', 'Write', 'NotebookEdit', 'MultiEdit', 'Bash'];
 
+/** 修复模式无人值守，不能等人点批准：只放行只读的验收命令，其他 shell 命令照旧拦下。 */
+export const FIX_ALLOWED_TOOLS = [
+  'Bash(skillhub validate:*)',
+  'Bash(skillhub doctor:*)',
+  'Bash(skillhub eval:*)',
+  'Bash(git diff:*)',
+  'Bash(git status:*)',
+];
+
 /** 固定命令模板：网页无法影响 bin 和参数，只有提示词（服务端生成）作为单个 argv 传入，不经 shell。 */
 export function buildCommand(agent: AgentId, mode: RunMode, prompt: string, cwd: string): { bin: AgentId; args: string[] } {
   if (agent === 'claude') {
     const args = ['-p', prompt, '--output-format', 'stream-json', '--verbose'];
     // 诊断只给读：Bash 也禁掉，否则用户 settings 里的 allow 规则会放行能写文件的 shell 命令（deny 优先于 allow）
     if (mode === 'diagnose') args.push('--permission-mode', 'default', '--disallowedTools', ...DIAGNOSE_DENIED_TOOLS);
-    else args.push('--permission-mode', 'acceptEdits');
+    else args.push('--permission-mode', 'acceptEdits', '--allowedTools', ...FIX_ALLOWED_TOOLS);
     return { bin: 'claude', args };
   }
   return {
@@ -153,6 +162,11 @@ export function skillWorkdir(skillPath: string): string {
   return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : dir;
 }
 
+/** claude CLI 往 stderr 打的内部诊断日志（如 `[claude-code:unrecognized_model] {...}`），对用户没有信息量。 */
+export function isAgentNoise(line: string): boolean {
+  return /^\[claude-code:[a-z_]+\]/.test(line.trim());
+}
+
 /** 把 claude stream-json 的一行转成人能读的文本；codex 原样输出。 */
 export function renderClaudeLine(line: string): string {
   let evt: { type?: string; message?: { content?: Array<Record<string, unknown>> }; result?: string; is_error?: boolean };
@@ -214,13 +228,14 @@ export class AgentRunner {
         const lines = buf.split('\n');
         buf = lines.pop() ?? '';
         for (const line of lines) {
+          if (isAgentNoise(line)) continue;
           const text = parse ? renderClaudeLine(line) : line;
           tail = `${tail}\n${line}`.slice(-2000);
           if (text) this.emit({ runId, type: 'chunk', text });
         }
       });
       stream?.on('end', () => {
-        if (buf) this.emit({ runId, type: 'chunk', text: parse ? renderClaudeLine(buf) : buf });
+        if (buf && !isAgentNoise(buf)) this.emit({ runId, type: 'chunk', text: parse ? renderClaudeLine(buf) : buf });
       });
     };
     pump(child.stdout, opts.agent === 'claude');

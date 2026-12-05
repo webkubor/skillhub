@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Play, Square, Stethoscope, Wrench } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { AGENT_EVENT, cancelAgentRun, fetchAgentStatus, fetchSkillPrompt, startAgentRun } from '@/lib/api';
@@ -24,6 +24,7 @@ type RunState = {
  * 命令与提示词由服务端按固定模板生成，这里只选 agent 和模式；输出经 /api/events 流回。
  */
 export function AgentRunPanel({ skill, compact = false }: { skill: string; compact?: boolean }) {
+  const queryClient = useQueryClient();
   const { data: status, isLoading } = useQuery({ queryKey: ['agent-status'], queryFn: () => fetchAgentStatus() });
   const { data: promptData } = useQuery({
     queryKey: ['skill-prompt', skill, 'fix'],
@@ -62,10 +63,16 @@ export function AgentRunPanel({ skill, compact = false }: { skill: string; compa
         if (evt.type === 'chunk') return { ...prev, lines: [...prev.lines, evt.text].slice(-400) };
         return { ...prev, status: evt.ok ? 'done' : 'failed', hint: evt.hint };
       });
+      if (evt.type === 'end') {
+        // 跑完重新读一遍文件：修复改过的 SKILL.md、历史和 diff 预览要跟上
+        for (const key of ['skill-source', 'skill-history', 'skill-diff']) {
+          void queryClient.invalidateQueries({ queryKey: [key, skillRef.current] });
+        }
+      }
     };
     window.addEventListener(AGENT_EVENT, onEvent);
     return () => window.removeEventListener(AGENT_EVENT, onEvent);
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     outRef.current?.scrollTo({ top: outRef.current.scrollHeight });
