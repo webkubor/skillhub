@@ -1,4 +1,4 @@
-# <img src="assets/logo.svg" width="40" height="40" align="center" alt=""> SkillHub
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="40" height="40" align="center" alt=""></picture> SkillHub
 
 在 Claude Code、Codex 等工具里装了很多 Agent Skills？SkillHub 把它们列在一张本地清单中，让你找到每项技能的来源、版本，以及最近有没有登记过使用结果。
 

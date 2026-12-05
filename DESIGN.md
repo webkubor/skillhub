@@ -4,7 +4,7 @@
 
 ## 品牌与定位
 
-- 品牌标识：1:1 透明底六边形核心路由标识（[assets/logo.svg](assets/logo.svg)、[web/public/favicon.svg](web/public/favicon.svg)、[brand-logo.tsx](web/src/components/ui/brand-logo.tsx)），呼应「多 Agent 节点汇聚单一 Skill 真源核心」的产品心智，明暗双色自动继承 Bloom OKLCH 语义变量。
+- 品牌标识：「托」——厚半圆托接住一块斜放的方块，意思是来路各异的技能在本机有个放得稳、找得到的地方。托用 `--info`、方块用 `--accent`，柔和渐变；浅色母版 [assets/logo.svg](assets/logo.svg)，深色母版 [assets/logo-dark.svg](assets/logo-dark.svg)，网页内联组件 [brand-logo.tsx](web/src/components/ui/brand-logo.tsx) 直接读主题变量。页头与浏览器标签用裸标（[web/public/favicon.svg](web/public/favicon.svg) 按系统深浅色切换），Mac 程序坞用圆角方底板版（[mac/AppIcon.svg](mac/AppIcon.svg)，按 Apple 824/1024 图标网格缩放）。
 - 定位：本机 Skill 资产控制面（清单、调用遥测、Git 版本 Diff、仓库关系、上架前安全审计、本地口径与生命周期管理）。
 - 语气：高信息密度的工程师控制台，遵循「把审美做成可验证的工程」——柔和克制、层次分明、无营销装饰。
 - 架构边界：

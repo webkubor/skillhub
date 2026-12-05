@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="app-t" aria-label="SkillHub">
+  <title id="app-t">SkillHub</title>
+  <g transform="translate(18.133 18.133) scale(0.85833)"><rect x="8" y="8" width="240" height="240" rx="56" fill="#F3F1FA"/><g transform="translate(35.84 35.84) scale(0.72)">
+  <defs><mask id="appskls2sk2l-cradle" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><path fill="#FFFFFF" d="M28 110A100 100 0 0 0 228 110H192A64 64 0 0 1 64 110Z"/></mask><linearGradient id="appskls2sk2l-cradle-g" x1="28" y1="110" x2="228" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3678AA"/><stop offset="1" stop-color="#195F91"/></linearGradient><mask id="appskls2sk2l-block" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><path fill="#FFFFFF" stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round" d="M103.24 52.78L169.22 69.24L152.76 135.22L86.78 118.76Z"/></mask><linearGradient id="appskls2sk2l-block-g" x1="80" y1="46" x2="176" y2="142" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7C6BAC"/><stop offset="1" stop-color="#635291"/></linearGradient></defs>
+  <rect x="0" y="0" width="256" height="256" fill="url(#appskls2sk2l-cradle-g)" mask="url(#appskls2sk2l-cradle)"/><rect x="0" y="0" width="256" height="256" fill="url(#appskls2sk2l-block-g)" mask="url(#appskls2sk2l-block)"/>
+</g></g>
+</svg>

@@ -12,12 +12,12 @@ swiftc -O -o "$OUT/Contents/MacOS/SkillHub" SkillHub.swift -framework Cocoa -fra
 
 sed "s/__VERSION__/$VERSION/g" Info.plist > "$OUT/Contents/Info.plist"
 
-# 图标：assets/logo.svg -> AppIcon.icns（需要 rsvg-convert：brew install librsvg）
+# 图标：mac/AppIcon.svg（定稿方底板版）-> AppIcon.icns（需要 rsvg-convert：brew install librsvg）
 ICONSET=build/AppIcon.iconset
 mkdir -p "$ICONSET"
 for s in 16 32 128 256 512; do
-  rsvg-convert -w $s -h $s ../assets/logo.svg -o "$ICONSET/icon_${s}x${s}.png"
-  rsvg-convert -w $((s*2)) -h $((s*2)) ../assets/logo.svg -o "$ICONSET/icon_${s}x${s}@2x.png"
+  rsvg-convert -w $s -h $s AppIcon.svg -o "$ICONSET/icon_${s}x${s}.png"
+  rsvg-convert -w $((s*2)) -h $((s*2)) AppIcon.svg -o "$ICONSET/icon_${s}x${s}@2x.png"
 done
 iconutil -c icns "$ICONSET" -o "$OUT/Contents/Resources/AppIcon.icns"
 
