@@ -8,3 +8,6 @@ web/.next/
 web/out/
 /.alipay-sandbox.json
 /.alipay-sandbox.*
+
+# Claude Code 本地工作树，不入库
+.claude/
