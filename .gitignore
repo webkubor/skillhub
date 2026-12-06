@@ -6,3 +6,5 @@ dist/
 web/node_modules/
 web/.next/
 web/out/
+/.alipay-sandbox.json
+/.alipay-sandbox.*
