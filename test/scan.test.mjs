@@ -36,6 +36,28 @@ test('scanSkills scans nested skills, records category and broken files', async 
   assert.ok(report.problems.some(p => p.includes('broken:')));
 });
 
+test('scanSkills skips guofeng dynasty reference docs but keeps genuinely broken skills', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'skillhub-dynasty-'));
+  const skill = join(root, 'guofeng-portrait');
+  await mkdir(join(skill, 'dynasties', 'tang'), { recursive: true });
+  await mkdir(join(skill, 'dynasties', 'song'), { recursive: true });
+  await writeFile(join(skill, 'SKILL.md'), '---\nname: guofeng-portrait\nversion: 1.0.0\n---\n读 dynasties/<朝代>/SKILL.md');
+  await writeFile(join(skill, 'dynasties', 'tang', 'SKILL.md'), '# 唐制\n');
+  await writeFile(join(skill, 'dynasties', 'song', 'SKILL.md'), '# 宋制\n');
+  await mkdir(join(root, 'dynasties', 'song'), { recursive: true });
+  await writeFile(join(root, 'dynasties', 'song', 'SKILL.md'), '# 独立 skill，缺 frontmatter\n');
+  await mkdir(join(root, 'other', 'dynasties', 'song'), { recursive: true });
+  await writeFile(join(root, 'other', 'SKILL.md'), '---\nname: other\nversion: 1.0.0\n---\nbody');
+  await writeFile(join(root, 'other', 'dynasties', 'song', 'SKILL.md'), '# 别的 skill 的引用文档也要报\n');
+
+  const result = await scanSkills({ roots: [root] });
+  assert.deepEqual(result.skills.map(s => s.name), ['guofeng-portrait', 'other']);
+  assert.equal(result.broken.length, 2);
+  assert.ok(result.broken.some(b => b.path.endsWith(join('dynasties', 'song', 'SKILL.md')) && b.path.includes('skillhub-dynasty-')));
+  assert.ok(result.broken.some(b => b.path.includes(join('other', 'dynasties', 'song'))));
+  assert.equal(doctor(result).ok, false);
+});
+
 test('scanSkills reports same-name skills across roots instead of silently shadowing', async () => {
   const rootA = await mkdtemp(join(tmpdir(), 'skillhub-dup-a-'));
   const rootB = await mkdtemp(join(tmpdir(), 'skillhub-dup-b-'));
