@@ -37,6 +37,27 @@ function categoryFromPath(path: string, root: string): string {
 }
 
 /**
+ * 只认父 skill 明确定位的二级引用文档：guofeng-portrait/dynasties/<朝代>/SKILL.md。
+ * 必须能读到上层 SKILL.md 的有效 frontmatter，否则仍是真缺 frontmatter 的独立 skill。
+ */
+async function isDeclaredSubdocument(file: string): Promise<boolean> {
+  const parts = file.split(sep);
+  const dynastyIndex = parts.length - 3;
+  if (parts[dynastyIndex] !== 'dynasties' || !parts[dynastyIndex + 1]) return false;
+  // 允许引用文档与父 SKILL.md 之间隔若干层（如 guofeng-portrait/skills/.../dynasties/...）。
+  for (let i = dynastyIndex - 1; i >= 0; i--) {
+    if (parts[i] !== 'guofeng-portrait') continue;
+    try {
+      const parent = join(sep, ...parts.slice(0, i + 1), 'SKILL.md');
+      const text = await readFile(parent, 'utf8');
+      if (parseFrontmatter(text).data?.name === 'guofeng-portrait' &&
+          text.includes('dynasties/<朝代>/SKILL.md')) return true;
+    } catch { /* 继续向上找，不能把缺父文档的文件当引用文档 */ }
+  }
+  return false;
+}
+
+/**
  * 排除前缀必须也走 realpath：被比较的是文件的 realpath，而 macOS 上 /var 是
  * /private/var 的软链、临时目录、以及 ~/.config 之类的真实路径都可能不同形。
  * 只 resolve 不 realpath 会永远匹配不上，排除静默失效。
@@ -129,6 +150,7 @@ export async function scanSkills(options: ScanOptions): Promise<ScanResult> {
       }
       const parsed = parseFrontmatter(text);
       if (!parsed.data) {
+        if (await isDeclaredSubdocument(file)) continue;
         broken.push({ path: file, reason: parsed.error ?? 'invalid frontmatter' });
         continue;
       }
