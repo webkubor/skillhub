@@ -1,0 +1,15 @@
+# SkillHub
+
+> Local Agent Skills registry, usage telemetry, and pre-publish audit console for Claude Code, Codex, DeepSeek (dsh), and Hermes.
+
+- Repository: https://github.com/webkubor/skillhub
+- License: MIT
+- Requirements: Git + Node.js >= 22.13.0 (recommended 24.x, uses built-in `node:sqlite`)
+
+## Core Capabilities
+- `skillhub scan --json`: List installed skills, categories, and source paths.
+- `skillhub doctor`: Validate frontmatter and self-managed version fields.
+- `skillhub audit --json`: Pre-publish security & policy gate (detects private/public repo conflicts, plaintext secrets, `publish: never`, missing version/description).
+- `skillhub relations --json`: Match skills to GitHub/GitLab repositories via `git remote` and frontmatter.
+- `skillhub use <skill> --outcome <success|partial|failed>`: Record usage outcomes in local SQLite.
+- `skillhub serve --port 4319`: Launch local web dashboard (paired with native macOS menu bar wrapper `mac/SkillHub.swift`).

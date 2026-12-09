@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>SkillHub — 所有 Agent Skills，一张本地清单</title>
+  <meta name="description" content="为 Claude Code、Codex、Hermes 等 Agent 打造的本地 Skill 托盘：统一扫描来源、版本、调用频次与上架安全门禁，正本留在原仓库，统计留在本机 SQLite。">
+  <link rel="icon" href="assets/logo-dark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">
+      <img src="assets/logo-dark.svg" alt="SkillHub" width="24" height="24">
+      <span>SkillHub</span>
+    </a>
+    <nav class="nav">
+      <a href="#tour">功能演示</a>
+      <a href="#cli">命令矩阵</a>
+      <a href="#install">快速安装</a>
+      <a href="#faq">问答</a>
+      <a class="gh-link" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">AGENT SKILLS LOCAL CONSOLE</p>
+      <h1>所有 Agent Skills，<br>一张本地清单。</h1>
+      <p class="lead">
+        在 Claude Code、Codex、DeepSeek (dsh)、Hermes 里装了几十个技能？<br>
+        SkillHub 把来源、版本、调用频次和发布风险摆在一张本地看板里，正文留在原仓库，记录留在本机 SQLite。
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#install">从源码安装</a>
+        <a class="btn ghost" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener">查看源码</a>
+      </div>
+      <div class="stage-card">
+        <div class="stage-tabs" role="tablist" aria-label="SkillHub 视图切换">
+          <button class="tab is-active" role="tab" aria-selected="true" data-shot="console">全局调用看板</button>
+          <button class="tab" role="tab" aria-selected="false" data-shot="detail">技能档案与诊断</button>
+        </div>
+        <figure class="shot-frame">
+          <img id="shot-img" src="assets/console.png" alt="SkillHub 调用统计看板">
+          <figcaption id="shot-cap">统一汇总每个 Skill 的来源目录、近期调用频次、成功率与 Agent 分布。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tour" class="pillars">
+      <article class="pillar">
+        <span class="num">01</span>
+        <h2>查来源</h2>
+        <p>自动扫描本机与多 Agent 目录，按 <code>git remote</code> 和 frontmatter 归属自有开源、自有私有与第三方技能，不再维护错副本。</p>
+      </article>
+      <article class="pillar">
+        <span class="num">02</span>
+        <h2>查使用</h2>
+        <p>用 <code>skillhub use</code> 登记每次任务结果（<code>success / partial / failed</code>），按技能、Agent 与时间窗口聚合成功率与高频问题。</p>
+      </article>
+      <article class="pillar">
+        <span class="num">03</span>
+        <h2>守门禁</h2>
+        <p>内置 <code>doctor</code> 与 <code>audit</code>：上线前自动拦截坏 frontmatter、明文密钥、<code>publish: never</code> 与闭源仓误发风险。</p>
+      </article>
+    </section>
+
+    <section id="cli" class="cli-section">
+      <div class="section-head">
+        <h2>命令即工作流</h2>
+        <p>所有分析与门禁均可直接输出 <code>--json</code>，供 Agent 或 CI 脚本消费。</p>
+      </div>
+      <div class="cli-grid">
+        <div class="cli-row"><code>skillhub scan --json</code><span>扫描全量 Skill 清单、分类与来源目录</span></div>
+        <div class="cli-row"><code>skillhub doctor</code><span>检查损坏的 frontmatter 与缺失版本号</span></div>
+        <div class="cli-row"><code>skillhub audit --json</code><span>上架前安全与口径冲突门禁，阻断返回非零退出码</span></div>
+        <div class="cli-row"><code>skillhub relations</code><span>校准 Skill 与 GitHub / GitLab 仓库归属关系</span></div>
+        <div class="cli-row"><code>skillhub frequency 7</code><span>查看近 7 天调用频次与调用 Agent 分布</span></div>
+        <div class="cli-row"><code>skillhub serve --port 4319</code><span>启动本地 Web 看板（配套 macOS 原生托盘壳）</span></div>
+      </div>
+    </section>
+
+    <section id="install" class="install-section">
+      <div class="section-head">
+        <h2>30 秒跑起本地看板</h2>
+        <p>需要 Git 与 Node.js 24（最低 22.13.0，使用内置 SQLite，无需额外数据库服务）。</p>
+      </div>
+      <div class="code-box">
+        <button id="copy-install" class="copy-btn" type="button">复制命令</button>
+        <pre><code id="install-cmd">git clone https://github.com/webkubor/skillhub.git
+cd skillhub
+npm ci &amp;&amp; npm --prefix web ci
+npm run build:all
+./install.sh
+skillhub serve --port 4319</code></pre>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section">
+      <h2>常见问答</h2>
+      <details open>
+        <summary>SkillHub 会把我的 Skill 文件挪走吗？</summary>
+        <p>不会。Skill 正文始终留在你的原仓库或 Agent 目录中，SkillHub 只读取元信息并把调用记录写进本机 SQLite。</p>
+      </details>
+      <details>
+        <summary>和直接用文件系统搜索有什么区别？</summary>
+        <p>文件系统看不到同一个 Skill 在 Claude Code、Codex、Hermes 里谁是主本、谁版本落后，也看不到哪些 Skill 经常失败或含有泄露风险。</p>
+      </details>
+      <details>
+        <summary>支持 macOS 桌面常驻吗？</summary>
+        <p>支持。仓库 <code>mac/</code> 目录提供原生 Swift 菜单栏托盘壳 <code>SkillHub.app</code>，启动自动拉起本地服务，退出即清理。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SkillHub · MIT License</span>
+    <div class="footer-links">
+      <a href="llms.txt">llms.txt</a>
+      <a href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
