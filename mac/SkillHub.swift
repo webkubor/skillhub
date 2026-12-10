@@ -44,6 +44,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
     }
 
+    // 官网的「打开 SkillHub」走 skillhub:// 链接：只把窗口叫到前面，链接内容不读。
+    // 冷启动时窗口还没建好，启动流程自己会显示它。
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard window != nil else { return }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationWillTerminate(_ notification: Notification) {
