@@ -11,6 +11,7 @@ import {
   HelpCircle,
   Layers,
   Lock,
+  MessageSquarePlus,
   Moon,
   RefreshCw,
   Search,
@@ -26,6 +27,7 @@ import { AGENT_EVENT, fetchOverview, triggerRefresh, updateVisibility } from '@/
 import type { AuditFinding, OverviewResponse, RepoRelation, SkillItem, VisibilityStatus } from '@/lib/types';
 import { cn, formatPercent } from '@/lib/utils';
 import { AnalyticsView } from './analytics-view';
+import { FeedbackDialog, trackSkillHubEvent } from './feedback-dialog';
 import { OnboardingGuide } from './onboarding-guide';
 import { ProgressView } from './progress-view';
 import { SkillDrawer } from './skill-drawer';
@@ -54,6 +56,7 @@ export function Dashboard() {
   const queryClient = useQueryClient();
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [guideOpen, setGuideOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [selectedSkillName, setSelectedSkillName] = useState<string | null>(null);
   const [pendingSkill, setPendingSkill] = useState<string | null>(null);
   const [sseConnected, setSseConnected] = useState(false);
@@ -82,6 +85,7 @@ export function Dashboard() {
   };
 
   useEffect(() => {
+    trackSkillHubEvent('app_open');
     const saved = window.localStorage.getItem('skillhub-theme');
     if (saved === 'light' || saved === 'dark') {
       setTheme(saved);
@@ -417,6 +421,14 @@ export function Dashboard() {
                 className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--fg-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--fg)] cursor-pointer"
               >
                 <HelpCircle className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(true)}
+                title="问题反馈与建议"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--fg-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--fg)] cursor-pointer"
+              >
+                <MessageSquarePlus className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -829,6 +841,7 @@ export function Dashboard() {
       </div>
 
       {/* Onboarding & CLI Remote Control Modal (kept out of the main canvas) */}
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <DialogPrimitive.Root open={guideOpen} onOpenChange={setGuideOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]" />
