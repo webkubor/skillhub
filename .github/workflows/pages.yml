@@ -24,6 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Include store verification when requested
+        env:
+          WAFFO_SITE_VERIFICATION: ${{ vars.WAFFO_SITE_VERIFICATION }}
+        run: |
+          if [[ "$WAFFO_SITE_VERIFICATION" =~ ^[A-Za-z0-9_=-]+$ ]]; then
+            sed -i "/<head>/a <meta name=\"waffo-verify\" content=\"$WAFFO_SITE_VERIFICATION\">" site/index.html
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
