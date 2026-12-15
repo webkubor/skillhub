@@ -29,7 +29,7 @@ document.querySelectorAll('.tab[data-shot]').forEach((btn) => {
     img.src = item.src;
     img.alt = item.alt;
     cap.textContent = item.cap;
-    trackEvent('tab_switch', { tab: key });
+    trackEvent('feature_used');
   });
 });
 
@@ -39,7 +39,7 @@ copyBtn?.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(cmd.textContent.trim());
     copyBtn.textContent = '已复制';
-    trackEvent('copy_install');
+    trackEvent('feature_used');
     setTimeout(() => { copyBtn.textContent = '复制命令'; }, 1800);
   } catch {
     copyBtn.textContent = '请手动复制';

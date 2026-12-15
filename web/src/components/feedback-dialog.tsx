@@ -8,7 +8,7 @@ const FEEDBACK_API = 'https://api.webkubor.online/v1/feedback/submit';
 const ANALYTICS_API = 'https://api.webkubor.online/v1/analytics/events';
 const APP_VERSION = '1.3.0';
 
-export function trackSkillHubEvent(event: string, properties: Record<string, unknown> = {}) {
+export function trackSkillHubEvent(event: 'app_open' | 'page_view' | 'feature_used') {
   try {
     void fetch(ANALYTICS_API, {
       method: 'POST',
@@ -17,7 +17,7 @@ export function trackSkillHubEvent(event: string, properties: Record<string, unk
         project: 'skillhub',
         event_id: crypto.randomUUID(),
         event,
-        properties: { app_version: APP_VERSION, ...properties },
+        properties: {},
       }),
     }).catch(() => {});
   } catch {
@@ -67,7 +67,7 @@ export function FeedbackDialog({
       setStatus(seq ? `已提交（单号 #${seq}），感谢反馈！` : '已提交，感谢反馈！');
       setTitle('');
       setBody('');
-      trackSkillHubEvent('feature_used', { feature: 'feedback_submit', kind });
+      trackSkillHubEvent('feature_used');
     } catch (err) {
       setStatus(`提交失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {

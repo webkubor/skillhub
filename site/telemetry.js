@@ -10,24 +10,23 @@ function makeId() {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-export function trackEvent(event, properties = {}) {
+/**
+ * Send registered analytics events (`page_view` | `app_open` | `feature_used`)
+ * with strict empty properties matching the core-api registered schema.
+ */
+export function trackEvent(event) {
   try {
     if (typeof fetch !== 'function') return;
-    const payload = {
-      project: PROJECT_ID,
-      event_id: makeId(),
-      event,
-      properties: {
-        app_version: APP_VERSION,
-        source: 'official-site',
-        path: typeof location !== 'undefined' ? location.pathname : '/',
-        ...properties,
-      },
-    };
+    if (event !== 'page_view' && event !== 'app_open' && event !== 'feature_used') return;
     void fetch(ANALYTICS_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        project: PROJECT_ID,
+        event_id: makeId(),
+        event,
+        properties: {},
+      }),
       keepalive: true,
     }).catch(() => {});
   } catch {
@@ -48,7 +47,7 @@ export function initFeedbackDialog() {
       e.preventDefault();
       if (statusEl) statusEl.textContent = '';
       dialog.showModal();
-      trackEvent('feedback_open');
+      trackEvent('feature_used');
     });
   });
 
@@ -96,7 +95,7 @@ export function initFeedbackDialog() {
         statusEl.textContent = seq ? `已提交（单号 #${seq}），感谢反馈！` : '已提交，感谢反馈！';
       }
       form.reset();
-      trackEvent('feature_used', { feature: 'feedback_submit', kind });
+      trackEvent('feature_used');
     } catch (err) {
       if (statusEl) {
         statusEl.textContent = `提交失败：${err instanceof Error ? err.message : String(err)}`;
@@ -107,19 +106,13 @@ export function initFeedbackDialog() {
   });
 }
 
-// Auto page view & declarative CTA click tracking across all official site pages
+// Auto page view & CTA interaction tracking across all official site pages
 if (typeof document !== 'undefined') {
-  trackEvent('page_view', {
-    title: document.title,
-    referrer: document.referrer || undefined,
-  });
+  trackEvent('page_view');
 
   document.addEventListener('click', (e) => {
     const target = e.target?.closest?.('[data-track]');
     if (!target) return;
-    trackEvent('cta_click', {
-      label: target.getAttribute('data-track'),
-      href: target.getAttribute('href') || undefined,
-    });
+    trackEvent('feature_used');
   });
 }
