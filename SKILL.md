@@ -33,7 +33,7 @@ skillhub stats --json
 skillhub serve --port 4319
 ```
 
-默认扫描根来自唯一根清单 `~/.config/skillhub/roots*.txt`（`skillhub roots` 查看）；`--root <dir>` 可覆盖（可重复）。CortexOS 的 `cs skill …` 全部原样转发到这里。遥测写入本地 SQLite（`SKILLHUB_DATA_DIR` 可改）。
+默认扫描根来自唯一根清单 `~/.config/skillhub/roots*.txt`（`skillhub roots` 查看）；`--root <dir>` 可覆盖（可重复）。外部宿主工具可直接转发调用本 CLI。遥测写入本地 SQLite（`SKILLHUB_DATA_DIR` 可改）。
 
 ## 命令
 
@@ -49,7 +49,7 @@ skillhub serve --port 4319
 - `visibility <skill> open|closed [--note]`：登记本地开源/闭源口径；不自动改 GitHub 可见性、LICENSE 或支付宝商品配置。已公开历史版本和已发放许可证不能靠此收回。
 - `status [--json]`：本机 gh/glab CLI 登录状态小灯，逐个 host 显示 🟢/🔴/🟡/⚪（glab 多 host 分别显示）。
 - `relations [--json]`：Skill ↔ 仓库关系图——git remote 优先、frontmatter URL 回退；用 gh 当前账户的公开仓列表校准，命中公开仓=自有开源、同名账户私有仓=自有私有、其他 owner=第三方、匹配不到=未关联。输出 own-public / own-private / third-party / unlinked 四组。
-- `roots [--json]` / `roots import <CortexOS 目录>`：唯一根清单（自维护 / 第三方 / 运行时目录）。
+- `roots [--json]` / `roots import <旧工作区目录>`：唯一根清单（自维护 / 第三方 / 运行时目录）。
 - `list [--plain] [--scope]` / `show <name> [--path]` / `search <kw>`：找 skill、读全文（记一次读取）。
 - `init <name>`：按模板建 skill。
 - `install [name|集合名] [--target] [--copy|--check|--uninstall|--list]`：软链自维护 skill 到各 Agent 运行时目录；第三方根不分发，他人同名安装不覆盖。

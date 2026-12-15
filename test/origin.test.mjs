@@ -1,5 +1,5 @@
-// 移植自 CortexOS cmd/skill_origin_test.go：侧车读写、root 标识稳定、批量导入不改第三方 SKILL.md、
-// 以及 `skillhub origin` 与 `cs skill origin` 的 CLI 兼容（子命令/参数/退出码）。全部走临时目录。
+// 侧车读写、root 标识稳定、批量导入不改第三方 SKILL.md、
+// 以及 `skillhub origin` CLI 契约（子命令/参数/退出码）。全部走临时目录。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -75,7 +75,7 @@ test('root 标识跨机稳定，键不含绝对路径', () => {
   const cases = {
     '/Users/webkubor/.dsh/skills': 'dsh-skills',
     '/Users/webkubor/.agents/skills': 'agents-skills',
-    '/Users/webkubor/dev/cs/CortexOS/skills': 'CortexOS-skills',
+    '/tmp/workspace-hub/skills': 'workspace-hub-skills',
     '/Users/other/.dsh/skills': 'dsh-skills',
     '': 'unknown-root',
   };
@@ -88,10 +88,10 @@ test('root 标识跨机稳定，键不含绝对路径', () => {
 
 test('worktree 形态 root 归一到主仓名', async () => {
   const base = await tmp();
-  const wt = join(base, 'CortexOS', '.claude', 'worktrees', 'skill-debt');
+  const wt = join(base, 'workspace-hub', '.claude', 'worktrees', 'skill-debt');
   await mkdir(join(wt, 'skills'), { recursive: true });
-  await writeFile(join(wt, '.git'), `gitdir: ${join(base, 'CortexOS', '.git', 'worktrees', 'skill-debt')}\n`);
-  assert.equal(originRootID(join(wt, 'skills')), 'CortexOS-skills');
+  await writeFile(join(wt, '.git'), `gitdir: ${join(base, 'workspace-hub', '.git', 'worktrees', 'skill-debt')}\n`);
+  assert.equal(originRootID(join(wt, 'skills')), 'workspace-hub-skills');
 });
 
 test('批量导入计划：规则 > 锁文件 > 软链 > 兜底，且不改第三方 SKILL.md', async () => {
@@ -162,7 +162,7 @@ test('旧登记导入：保留附加字段，本地已有不覆盖，非法跳�
   assert.equal(target.origins['n@r'].path, '');
 });
 
-test('CLI：origin set/list/import 与 cs skill origin 参数和退出码兼容', async () => {
+test('CLI：origin set/list/import 参数和退出码兼容', async () => {
   const { home, env } = await isolatedEnv();
   const root = join(home, 'skills');
   await writeSkill(root, 'demo');
@@ -206,7 +206,7 @@ test('CLI：origin set/list/import 与 cs skill origin 参数和退出码兼容'
 test('CLI：origin import <legacy-file> 只读旧文件', async () => {
   const { home, env } = await isolatedEnv();
   const legacyPath = join(home, 'legacy.json');
-  const legacyRaw = JSON.stringify({ version: 1, origins: { 'a@r': { skill: 'a', root: 'r', path: '', origin: 'managed:CortexOS', updated: 'x' } } });
+  const legacyRaw = JSON.stringify({ version: 1, origins: { 'a@r': { skill: 'a', root: 'r', path: '', origin: 'managed:workspace', updated: 'x' } } });
   await writeFile(legacyPath, legacyRaw);
 
   const dry = run(env, 'origin', 'import', legacyPath, '--dry-run');
@@ -216,7 +216,7 @@ test('CLI：origin import <legacy-file> 只读旧文件', async () => {
   const imp = run(env, 'origin', 'import', legacyPath);
   assert.equal(imp.status, 0, imp.stderr);
   assert.match(imp.stdout, /新增 1/);
-  assert.equal(JSON.parse(run(env, 'origin', 'list', '--json').stdout).entries[0].origin, 'managed:CortexOS');
+  assert.equal(JSON.parse(run(env, 'origin', 'list', '--json').stdout).entries[0].origin, 'managed:workspace');
   assert.equal(await readFile(legacyPath, 'utf8'), legacyRaw, '旧文件不被改动');
   assert.equal(run(env, 'origin', 'import', join(home, 'missing.json')).status, 1);
 });

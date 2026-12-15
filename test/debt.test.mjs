@@ -8,7 +8,7 @@ import { auditSkillVersions, debtJSON, renderDebt } from '../dist/debt.js';
 
 test('只算自有欠账，第三方豁免（移植 TestSkillDebtAuditCountsOwnDebtOnly）', () => {
   const a = auditSkillVersions([
-    { name: 'own-a', version: '1.0.0', origin: 'managed:cortexos' },
+    { name: 'own-a', version: '1.0.0', origin: 'managed:workspace' },
     { name: 'own-b', version: '2.1.0', origin: 'private' },
     { name: 'own-c', version: null, origin: '' },
     { name: 'tp-a', version: null, origin: 'opensource:foo/bar' },

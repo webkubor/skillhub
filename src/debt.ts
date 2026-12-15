@@ -1,7 +1,7 @@
 /**
  * skillhub debt：Skill 版本治理欠账（只算自己维护的，第三方开源豁免）。
  *
- * 2026-12-04 从 CortexOS cmd/skill_debt.go 迁入（skillhub#7）。
+ * Skill 版本欠账审计模块（skillhub#7）。
  *
  * 口径：欠账 = 自己维护（origin 为 private/managed）却没写 version 的 Skill；
  * 第三方（opensource:*）版本跟上游走，不欠账——收编等于替别人管版本。
@@ -70,7 +70,7 @@ export function auditSkillVersions(skills: DebtSkill[], originOf?: (s: DebtSkill
   return a;
 }
 
-/** 与 `cs skill debt --json` 同键名（with_version 取自有口径）。 */
+/** JSON 契约字段（with_version 取自有口径）。 */
 export function debtJSON(a: VersionAudit): Record<string, unknown> {
   return {
     total: a.total,

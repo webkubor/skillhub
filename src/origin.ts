@@ -1,5 +1,5 @@
 /**
- * Skill 来源标记（origin）侧车登记。移植自 CortexOS cmd/skill_origin.go。
+ * Skill 来源标记（origin）侧车登记。归属与来源侧车模块。
  *
  * 为什么是侧车而不是写进 SKILL.md：第三方 skill 文件只读（收编等于替别人管版本，
  * 还会被上游升级冲掉），所以来源由 skillhub 自己记账。
@@ -14,8 +14,8 @@
  *
  * 键形态 "<skill 名>@<root 标识>"：同名 skill 可能来自多个 root；root 标识取路径末段的
  * 稳定成分（~/.dsh/skills → dsh-skills），换机器、换 worktree 都命中同一条。
- * skillhub 的扫描根比 CortexOS 宽（如 ~/dev/agent-infra），所以「skill 的 root」取
- * SKILL.md 所在目录的上一级 —— 与 CortexOS 注册根直接放 skill 目录的布局一致。
+ * skillhub 的扫描根支持多层仓库目录（如 ~/dev/agent-infra），所以「skill 的 root」取
+ * SKILL.md 所在目录的上一级 —— 与直接存放 skill 目录的根布局一致。
  */
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, normalize, sep } from 'node:path';
@@ -162,7 +162,7 @@ function rootCandidates(skillMDPath: string): Set<string> {
 
 /**
  * 查 origin：侧车优先，frontmatter 次之，都没有则 private。
- * 侧车精确键优先；键对不上时（CortexOS 旧登记里有手写 root 标识，如 writing-standard-skills），
+ * 侧车精确键优先；键对不上时（旧登记里有手写 root 标识，如 writing-standard-skills），
  * 在同名登记里找 root 标识出现在该 skill 路径上的那一条，唯一命中才采用 —— 同名不同 root 不串号。
  */
 export function originFor(skill: { name: string; path: string; origin?: string }, origins: Record<string, OriginEntry>): string {
@@ -178,7 +178,7 @@ export function originFor(skill: { name: string; path: string; origin?: string }
   return fm || 'private';
 }
 
-/** 把 origin 侧车与 scope 登记表叠加到扫描结果上（与 cs skill list --json 同口径）。 */
+/** 把 origin 侧车与 scope 登记表叠加到扫描结果上（统一输出口径）。 */
 export function applySkillRegistries(result: ScanResult): ScanResult {
   const origins = loadOrigins().origins;
   const scopes = scopeIndex(loadScopeFile());
@@ -205,7 +205,7 @@ export function setOrigin(reg: OriginRegistry, skill: { name: string; path: stri
   return entry;
 }
 
-// ── 批量导入计划（cs skill origin import 同款判定）────────────────────────────
+// ── 批量导入计划（按真实来源判定）────────────────────────────
 
 export interface ImportPlan {
   skill: string;
@@ -340,7 +340,7 @@ export function countKinds(origins: string[]): Record<OriginKind, number> {
 }
 
 /**
- * 从 CortexOS registry/skill-origins.json 一次性导入（只读旧文件，不删）。
+ * 从旧 registry/skill-origins.json 一次性导入（只读旧文件，不删）。
  * 本地已有同键条目保留本地值（迁移后 skillhub 是真源）；非法 origin 跳过并列出。
  */
 export function importLegacyOrigins(target: OriginRegistry, legacy: OriginRegistry): { added: string[]; kept: string[]; invalid: string[] } {

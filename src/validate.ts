@@ -1,7 +1,7 @@
 /**
  * skillhub validate：校验 SKILL.md 是否符合 Skill 规范。
  *
- * 2026-12-04 从 CortexOS cmd/skill.go 的 validate 子命令迁入（skillhub#7）。
+ * Skill 契约校验模块（skillhub#7）。
  * 阻断判据只有一份：contract.ts 的 validateManifest；这里的黄灯只留真正非阻断的那类。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';

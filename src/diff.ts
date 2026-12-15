@@ -1,7 +1,7 @@
 /**
  * Skill 与基线快照的差异比对：文件增删改、SKILL.md Token 变化、行级简易 diff。
  *
- * 2026-12-04 从 CortexOS internal/skill/diff.go 迁入（webkubor/skillhub#7）。
+ * Skill 目录对比与 Token 变更统计模块（webkubor/skillhub#7）。
  * Token 估算口径与 diff 算法逐行照搬，保证 cs 转发前后输出一致。
  */
 import { readFileSync } from 'node:fs';

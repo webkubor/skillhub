@@ -1,4 +1,4 @@
-// 移植自 CortexOS cmd/skill_scope_test.go：归属裁决、公司痕迹扫描、出口门禁、scope 过滤与 CLI。
+// 归属裁决、公司痕迹扫描、出口门禁、scope 过滤与 CLI。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

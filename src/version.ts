@@ -1,7 +1,7 @@
 /**
  * Skill 版本号纯函数：bump 计算、从 SKILL.md 提取/改写 version。
  *
- * 2026-12-04 从 CortexOS internal/skill/version.go 迁入（skillhub#7）。
+ * Skill SemVer 解析与更新模块（skillhub#7）。
  * SemVer 判据只用 contract.ts 的 parseSemVer，不另写一份。
  */
 import { FRONTMATTER_BLOCK, parseSemVer } from './contract.js';

@@ -1,7 +1,7 @@
 /**
  * 按 git 仓聚合 skill 根：update（快进同步）与 progress（进度看板）共用。
  * 2026-12-04 归集（webkubor/skillhub#7）：此前 skill-autoupdate 脚本自己写死一份仓库列表，
- * 和 CortexOS 根清单不同步（漏了 dev-skills、product-skills，还留着已并仓的旧仓名）。
+ * 避免与根清单不同步。
  * 现在仓库列表直接由根清单推出：每个根往上找 git 顶层，去重。
  */
 import { runSync, type SyncReport } from './sync.js';

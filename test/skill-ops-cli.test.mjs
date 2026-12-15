@@ -9,7 +9,7 @@ const cli = new URL('../dist/cli.js', import.meta.url).pathname;
 
 function setup() {
   const t = mkdtempSync(join(tmpdir(), 'skillhub-ops-cli-'));
-  const env = { ...process.env, SKILLHUB_DATA_DIR: join(t, 'data'), CORTEXOS_ROOT: join(t, 'no-cortex'), SKILLHUB_COMPANY_TRACES_FILE: join(t, 'none.txt'), SKILLHUB_SCOPES_FILE: join(t, 'none.json') };
+  const env = { ...process.env, SKILLHUB_DATA_DIR: join(t, 'data'), SKILLHUB_LEGACY_ROOT: join(t, 'no-legacy'), SKILLHUB_COMPANY_TRACES_FILE: join(t, 'none.txt'), SKILLHUB_SCOPES_FILE: join(t, 'none.json') };
   const root = join(t, 'skills');
   const dir = join(root, 'cli-skill');
   mkdirSync(join(dir, 'scripts'), { recursive: true });

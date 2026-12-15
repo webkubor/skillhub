@@ -1,8 +1,8 @@
 /**
  * Skill 评测：静态触发词评测 + 依赖契约校验。
  *
- * 2026-12-04 从 CortexOS internal/skill/eval.go 与 cmd/skill_eval.go 迁入（skillhub#7）。
- * `cs skill eval` 会原样转发到 `skillhub eval`，所以 JSON 字段、null/省略规则、退出码都对齐 Go：
+ * Skill 触发评测与依赖契约校验模块（skillhub#7）。
+ * JSON 字段、null/省略规则与退出码契约：
  * - dependency_checks / cases 为空时输出 null（Go nil slice）；errors 为空时省略（omitempty）。
  * - 评测通过退出 0；评测未通过、目标找不到、evals.json 结构错误都退出 1。
  */
@@ -332,7 +332,7 @@ function isDir(path: string): boolean | null {
 }
 
 /**
- * 解析评测目标，对齐 CortexOS resolveSkillTarget：
+ * 解析评测目标，目标解析规则：
  * 1. 已存在的目录（必须含 SKILL.md）或 SKILL.md 文件路径：严格解析 manifest 并校验 name；
  * 2. 否则按 name 在已扫描的 Skill 里精确查找（findByName 由调用方注入，默认走 scanSkills）。
  */
@@ -368,7 +368,7 @@ export function marshalReport(report: EvalReport): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
-/** 文本输出，与 `cs skill eval` 原格式一致。 */
+/** 文本输出，稳定可读格式。 */
 export function renderEvalText(report: EvalReport, skillName: string): string {
   const lines: string[] = [''];
   lines.push(`🧪 Skill '${skillName}' 评测结果：${report.passed ? '✅ 全部通过' : '❌ 存在未通过项'}`);

@@ -1,8 +1,8 @@
 /**
  * skillhub bump：升级 Skill 语义化版本（默认预览，--write 落地）。
  *
- * 2026-12-04 从 CortexOS cmd/skill_bump.go 迁入（skillhub#7）。
- * 参数与 `cs skill bump` 一致：<skill-name-or-path> [patch|minor|major|x.y.z] [--write|-w] [--initial x.y.z] [--json]。
+ * 语义化版本升级模块（skillhub#7）。
+ * 参数：<skill-name-or-path> [patch|minor|major|x.y.z] [--write|-w] [--initial x.y.z] [--json]。
  */
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';

@@ -1,12 +1,12 @@
 /**
  * `skillhub origin` 与 `skillhub scope` 子命令。
  *
- * origin 的子命令/位置参数/flag/退出码与 `cs skill origin` 保持一致（CortexOS 原样转发）：
+ * origin 的子命令/位置参数/flag/退出码保持稳定契约：
  *   origin set <skill-name> <origin>      退出码 0；参数个数不对、origin 非法、找不到 skill → 1
  *   origin list [--json]                  JSON 单行：{count, entries, file}
  *   origin import [--dry-run]             按真实来源批量登记（显式规则 > 锁文件 > 软链 > managed:local）
  * skillhub 额外提供：
- *   origin import <legacy-file> [--dry-run]  从 CortexOS registry/skill-origins.json 一次性导入（只读旧文件）
+ *   origin import <legacy-file> [--dry-run]  从旧 registry/skill-origins.json 一次性导入（只读旧文件）
  */
 import { readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -44,7 +44,7 @@ export const ORIGIN_HELP = `skillhub origin — skill 来源标记（private / m
   skillhub origin set <skill-name> <origin>       标记来源（写侧车，不改 SKILL.md）
   skillhub origin list [--json]                   列出侧车登记
   skillhub origin import [--dry-run]              按真实来源批量登记全部 skill
-  skillhub origin import <legacy-file> [--dry-run] 从 CortexOS registry/skill-origins.json 一次性导入（只读旧文件）
+  skillhub origin import <legacy-file> [--dry-run] 从旧 registry/skill-origins.json 一次性导入（只读旧文件）
 
 登记文件：~/.config/skillhub/skill-origins.json（SKILLHUB_ORIGINS_FILE 覆盖）
 `;
@@ -54,7 +54,7 @@ export const SCOPE_HELP = `skillhub scope — skill 公司边界（company | per
   skillhub scope list [--scope company|personal|unclassified] [--json]
   skillhub scope set <skill-name> company|personal [--note <reason>]
   skillhub scope check <skill-name>               出口门禁：公司技能/公司痕迹/publish: never 拦下（退出码 1）
-  skillhub scope import <legacy-file> [--dry-run] 从 CortexOS var/skill-scopes.json 一次性导入（只读旧文件）
+  skillhub scope import <legacy-file> [--dry-run] 从旧 var/skill-scopes.json 一次性导入（只读旧文件）
 
 裁决顺序：frontmatter scope: > 登记表 > 未归类
 登记文件：~/.config/skillhub/skill-scopes.json（SKILLHUB_SCOPES_FILE 覆盖）

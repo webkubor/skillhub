@@ -1,14 +1,14 @@
 /**
  * Skill 不可变基线快照：整改或优化前冻结一份，之后用 diff 比对是否退化。
  *
- * 2026-12-04 从 CortexOS internal/skill/snapshot.go 迁入（owner 拍板：skill 管理整体归集到 skillhub，
+ * 2026-12-04 归集为独立快照模块（
  * 关联 webkubor/skillhub#7）。行为与原 Go 实现一致：排除 .git/node_modules 等目录与 .DS_Store，
  * 全文件 SHA256 指纹按路径字典序汇总，目标目录已存在时拒绝覆盖。
  *
  * 存储位置：
  *   新快照写入 `<SKILLHUB_DATA_DIR>/skill-snapshots/<skill>/<version>-<YYYYMMDD-HHMMSS>-<hash8>`，
  *   SKILLHUB_DATA_DIR 默认 ~/.local/state/skillhub（见 usage.ts dataDirectory）。
- *   CortexOS 时代的快照在 `<CORTEXOS_ROOT>/var/skill-snapshots`（CORTEXOS_ROOT 默认 ~/dev/cs/CortexOS）。
+ *   旧工作区快照目录可通过 `<SKILLHUB_LEGACY_ROOT>/var/skill-snapshots` 只读兼容。
  *   旧目录只读兼容：存在就一并列出、可作为 diff 基线，不迁移、不删除、不往里写。
  */
 import { createHash } from 'node:crypto';
@@ -55,16 +55,14 @@ export function snapshotStoreRoot(): string {
   return join(dataDirectory(), 'skill-snapshots');
 }
 
-/** CortexOS 源码根（只读兼容旧数据用）：CORTEXOS_ROOT，缺省 ~/dev/cs/CortexOS。 */
-export function legacyCortexRoot(): string {
-  const env = process.env.CORTEXOS_ROOT;
-  if (env !== undefined) return env;
-  return resolve(process.env.HOME ?? '.', 'dev/cs/CortexOS');
+/** 旧工作区源码根（只读兼容旧快照目录用）：SKILLHUB_LEGACY_ROOT，默认关闭。 */
+export function legacySnapshotRoot(): string {
+  return process.env.SKILLHUB_LEGACY_ROOT ?? '';
 }
 
-/** 旧 CortexOS 快照目录（@var/skill-snapshots），只读。 */
+/** 旧工作区快照目录（<SKILLHUB_LEGACY_ROOT>/var/skill-snapshots），只读。 */
 export function legacySnapshotRoots(): string[] {
-  const root = legacyCortexRoot();
+  const root = legacySnapshotRoot();
   if (!root) return [];
   return [join(root, 'var', 'skill-snapshots')];
 }
@@ -213,7 +211,7 @@ function listIn(storageRoot: string, skillName: string): SnapshotMetadata[] {
     if (!entry.isDirectory()) continue;
     try {
       const meta = JSON.parse(readFileSync(join(dir, entry.name, 'snapshot.json'), 'utf8')) as SnapshotMetadata;
-      // 以实际所在目录为准：旧 CortexOS 快照记录的绝对路径会随仓库搬家失效（实测 ~/dev/CortexOS → ~/dev/cs/CortexOS）。
+      // 以实际所在目录为准：历史快照记录的绝对路径会随仓库搬家失效。
       meta.snapshot_dir = join(dir, entry.name);
       list.push(meta);
     } catch { /* 缺 snapshot.json 或损坏的目录不算快照 */ }
@@ -227,7 +225,7 @@ function createdMs(s: SnapshotMetadata): number {
 }
 
 /**
- * 列出某 Skill 的全部快照（新存储 + 旧 CortexOS 目录只读兼容），按创建时间倒序。
+ * 列出某 Skill 的全部快照（新存储 + 旧目录只读兼容），按创建时间倒序。
  * 传 storageRoots 时只查这些根（测试与显式调用用）。
  */
 export function listSnapshots(skillName: string, storageRoots?: string[]): SnapshotMetadata[] {

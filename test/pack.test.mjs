@@ -159,7 +159,7 @@ test('scope guard: company scope blocked, traces blocked unless personal', () =>
   const prev = { ...process.env };
   const t = tmp();
   process.env.SKILLHUB_DATA_DIR = join(t, 'data');
-  process.env.CORTEXOS_ROOT = '';
+  process.env.SKILLHUB_LEGACY_ROOT = '';
   process.env.SKILLHUB_COMPANY_TRACES_FILE = join(t, 'traces.txt');
   try {
     const company = tmp();

@@ -1,7 +1,7 @@
 /**
  * Skill manifest 契约：validate、bump、eval、snapshot、pack、origin 共用的唯一判据。
  *
- * 2026-12-04 从 CortexOS internal/skill/contract.go 迁入（owner 拍板：skill 管理整体归集到 skillhub）。
+ * Skill manifest 契约解析与校验模块（skillhub#7）。
  * 行为与原 Go 实现一致：缺字段、版本格式错、origin/publish 非法、依赖声明写错键名都是阻断错误。
  */
 import { readFileSync } from 'node:fs';

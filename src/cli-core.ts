@@ -1,5 +1,5 @@
 /**
- * 根清单、目录、安装、同步、进度命令（2026-12-04 自 CortexOS `cs skill` 迁入，webkubor/skillhub#7）。
+ * 根清单、目录、安装、同步、进度命令（webkubor/skillhub#7）。
  * 独立参数解析：这些命令有布尔开关（--plain/--copy/--dry-run …），cli.ts 的通用解析器会吞掉它们。
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,9 +16,9 @@ import { UsageStore } from './usage.js';
 import { renderSync, runMergeDriver, runSync, runSyncInit } from './sync.js';
 
 export const CORE_HELP = `
-Catalog & lifecycle (自 cs skill 迁入):
+Catalog & lifecycle:
   skillhub roots [--json]                               # 唯一根清单：自维护 / 第三方 / 运行时目录
-  skillhub roots import <CortexOS 目录>                  # 一次性把 var/skill-roots*.txt 导入 ~/.config/skillhub
+  skillhub roots import <旧工作区目录>                  # 一次性把 var/skill-roots*.txt 导入 ~/.config/skillhub
   skillhub runtimes [--json]                            # Agent 运行时 skill 目录
   skillhub list [--json] [--plain] [--broken] [--scope company|personal]
   skillhub show <name> [--path]                         # 看全文（记一次读取）
@@ -55,8 +55,8 @@ async function scan(roots: string[] = []) {
   return applySkillRegistries(await scanSkills({ roots: roots.length ? roots : DEFAULT_ROOTS, excludePrefixes: DEFAULT_EXCLUDES, allowedDuplicates: DEFAULT_ALLOWED_DUPLICATES }));
 }
 
-function rootsImport(cortexos: string): string[] {
-  const src = resolve(expandHome(cortexos));
+function rootsImport(sourceDir: string): string[] {
+  const src = resolve(expandHome(sourceDir));
   const own = join(src, 'var', 'skill-roots.txt');
   if (!existsSync(own)) throw new Error(`找不到 ${own}`);
   const dir = configDir();
@@ -64,7 +64,7 @@ function rootsImport(cortexos: string): string[] {
   const written: string[] = [];
   const target = join(dir, ROOTS_FILE);
   if (existsSync(target)) copyFileSync(target, `${target}.bak`);
-  const header = `# skillhub 唯一根清单：自己维护的 skill 根（2026-12-04 自 ${own} 导入）\n# CortexOS 自带的 skills 目录排在最前（原 cs skillRoots 的隐式第一根）。\n${join(src, 'skills')}\n\n`;
+  const header = `# skillhub 唯一根清单：自己维护的 skill 根（2026-12-04 自 ${own} 导入）\n# 源工作区自带的 skills 目录排在最前。\n${join(src, 'skills')}\n\n`;
   writeFileSync(target, header + readFileSync(own, 'utf8'));
   written.push(target);
   const third = join(src, 'var', 'skill-roots-third-party.txt');
@@ -94,13 +94,13 @@ async function dispatch(command: string, argv: string[]): Promise<boolean> {
   switch (command) {
     case 'roots': {
       if (a.positionals[0] === 'import') {
-        if (!a.positionals[1]) throw new Error('usage: skillhub roots import <CortexOS 目录>');
+        if (!a.positionals[1]) throw new Error('usage: skillhub roots import <旧工作区目录>');
         for (const f of rootsImport(a.positionals[1])) out(`written: ${f}\n`);
         return true;
       }
       const info = loadRoots();
       if (json) { out(JSON.stringify(info, null, 2) + '\n'); return true; }
-      out(`config: ${info.configDir}${info.configured ? '' : '（未导入，使用内置兜底；运行 skillhub roots import <CortexOS 目录>）'}\n`);
+      out(`config: ${info.configDir}${info.configured ? '' : '（未导入，使用内置兜底；运行 skillhub roots import <旧工作区目录>）'}\n`);
       out(`\n自维护 (${info.source.length}):\n${info.source.map((r) => `  ${r}`).join('\n')}\n`);
       out(`\n第三方 (${info.thirdParty.length}):\n${info.thirdParty.map((r) => `  ${r}`).join('\n') || '  —'}\n`);
       if (info.missing.length) out(`\n登记了但目录不存在 (${info.missing.length}):\n${info.missing.map((r) => `  ${r}`).join('\n')}\n`);
@@ -108,7 +108,7 @@ async function dispatch(command: string, argv: string[]): Promise<boolean> {
     }
     case 'runtimes': {
       const dirs = runtimeDirs();
-      // runtimes = 运行时表（CortexOS 巡检脚本读它），dirs = 展开后的绝对目录（含 hermes profiles）
+      // runtimes = 运行时表（供外部巡检脚本读取），dirs = 展开后的绝对目录（含 hermes profiles）
       if (json) { out(JSON.stringify({ runtimes: loadRoots().runtimes, dirs: dirs.map((d) => ({ ...d, exists: existsSync(d.dir) })) }, null, 2) + '\n'); return true; }
       for (const d of dirs) out(`  ${d.label.padEnd(20)} ${existsSync(d.dir) ? '✓' : '·'} ${d.dir}\n`);
       return true;

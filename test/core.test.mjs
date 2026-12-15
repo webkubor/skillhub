@@ -55,7 +55,7 @@ test('roots/list/show/search read the single root registry', () => {
   assert.equal(s.run(['search', 'beta', '--plain']).stdout.trim(), 'beta');
 });
 
-test('roots import copies CortexOS registries and prepends its skills dir', () => {
+test('roots import copies legacy workspace registries and prepends its skills dir', () => {
   const s = sandbox();
   const cs = join(s.home, 'cortex');
   mkdirSync(join(cs, 'var'), { recursive: true });

@@ -51,7 +51,7 @@ skillhub serve --port 4319
 | `profile [<skill>]` | 每个 Skill 的合并档案：版本、生命周期、总次数、7/30 天频次、agent 分布 |
 | `lifecycle <skill> <status>` | 设置生命周期 `draft\|active\|deprecated\|archived`，`--note` 写原因 |
 | `visibility <skill> open\|closed` | 设置本地开源/闭源口径，`--note` 写原因；不改 GitHub/LICENSE/外部商品配置 |
-| `roots [--json]` / `roots import <CortexOS>` | 唯一根清单：`~/.config/skillhub/roots.txt`（自维护）、`roots-third-party.txt`（第三方，只跟上游）；`import` 一次性从 CortexOS 旧位置导入 |
+| `roots [--json]` / `roots import <旧工作区目录>` | 唯一根清单：`~/.config/skillhub/roots.txt`（自维护）、`roots-third-party.txt`（第三方，只跟上游）；`import` 一次性从旧工作区导入 |
 | `list` / `show <name>` / `search <kw>` | 列 skill、看全文（记一次读取）、关键词搜索；`--plain` 只出名字 |
 | `init <name>` | 在当前目录按模板建 skill（SKILL.md + evals + CHANGELOG） |
 | `install [name\|集合名] [--target] [--copy\|--check\|--uninstall\|--list]` | 把自维护 skill 软链进各 Agent 运行时目录；第三方根不分发；他人同名安装保留不覆盖 |
@@ -88,7 +88,7 @@ skillhub serve --port 4319
 
 ### 收起默认技能入口
 
-在 `~/.config/skillhub/explicit-skills.txt` 中每行填写一个技能的完整名称。空行和以 `#` 开头的行会被忽略。SkillHub 和支持该文件的 CortexOS 共享这份本机名单。默认扫描、控制台和搜索收起这些入口，`skillhub profile <名称>` 与 `cs skill show <名称>` 仍可按完整名称访问。名单也可通过 `SKILLHUB_EXPLICIT_SKILLS_FILE` 指定。第三方技能文件可照常更新。
+在 `~/.config/skillhub/explicit-skills.txt` 中每行填写一个技能的完整名称。空行和以 `#` 开头的行会被忽略。SkillHub 与支持该文件的外部工具共享这份本机名单。默认扫描、控制台和搜索收起这些入口，`skillhub profile <名称>` 与 `skillhub show <名称>` 仍可按完整名称访问。名单也可通过 `SKILLHUB_EXPLICIT_SKILLS_FILE` 指定。第三方技能文件可照常更新。
 
 ## 配置与环境变量
 

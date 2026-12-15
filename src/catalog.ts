@@ -1,7 +1,7 @@
 /**
  * list / show / search / init：Agent 日常找 skill、读 skill、建 skill 的入口。
- * 2026-12-04 自 CortexOS cmd/skill.go 迁入（webkubor/skillhub#7），输出格式与 `cs skill` 一致，
- * CortexOS 的 `cs skill list|show|search|init` 原样转发到这里。
+ * Skill 目录与搜索模块（webkubor/skillhub#7），
+ * 统一承载 list / show / search / init 子命令。
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

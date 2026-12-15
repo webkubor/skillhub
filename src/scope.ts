@@ -1,5 +1,5 @@
 /**
- * Skill 归属（scope）与公司痕迹泄漏扫描。移植自 CortexOS cmd/skill_scope.go。
+ * Skill 归属（scope）与公司痕迹泄漏扫描。
  *
  * scope 词汇：company | personal；空串 = 未归类。
  * 裁决顺序：frontmatter scope: > 登记表 > ""（未归类）。frontmatter 非法值按未登记处理并给提示。
@@ -9,7 +9,7 @@
  *
  * 登记表是个人机器上的归属账本，不进公开仓：
  *   默认 ~/.config/skillhub/skill-scopes.json，SKILLHUB_SCOPES_FILE 可覆盖。
- *   格式与 CortexOS var/skill-scopes.json 一致（{ skills: [{ name, scope, line?, root?, reason? }] }）。
+ *   格式兼容旧 var/skill-scopes.json（{ skills: [{ name, scope, line?, root?, reason? }] }）。
  */
 import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative } from 'node:path';
@@ -228,7 +228,7 @@ export function scopeGuard(skillMDPath: string, skillDir: string, skillName: str
 }
 
 /**
- * 从 CortexOS var/skill-scopes.json 一次性导入（只读旧文件，不删）。
+ * 从旧 var/skill-scopes.json 一次性导入（只读旧文件，不删）。
  * 已在本地登记表里的 name 保留本地值（本地是迁移后的真源），只补新条目；非法 scope 跳过。
  */
 export function importScopes(target: ScopeFile, legacy: ScopeFile): { added: string[]; kept: string[]; invalid: string[] } {

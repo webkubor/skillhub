@@ -1,16 +1,16 @@
 /**
  * Skill 根清单与运行时目录的唯一真源（2026-12-04 归集，webkubor/skillhub#7）。
  *
- * 此前同一件事有四份清单各写各的：CortexOS 的 var/skill-roots.txt、本仓的 DEFAULT_ROOTS、
- * skill-autoupdate 脚本写死的仓库列表、CortexOS 的 registry/skill-runtimes.json。
+ * 此前同一件事有四份清单各写各的：旧工作区的 var/skill-roots.txt、本仓的 DEFAULT_ROOTS、
+ * skill-autoupdate 脚本写死的仓库列表、独立的 skill-runtimes.json。
  * 现在只认这里：
  *
  *   ~/.config/skillhub/roots.txt              自己维护的 skill 根（一行一个路径，# 注释）
  *   ~/.config/skillhub/roots-third-party.txt  第三方 skill 根（只读、只跟上游更新、不安装分发）
  *   ~/.config/skillhub/runtimes.json          可选：覆盖内置的 Agent 运行时目录表
  *
- * 根清单是个人机器的登记，不进本公开仓；`skillhub roots import <CortexOS 目录>` 一次性从旧位置导入。
- * CortexOS、install、update、scan 全部读这里（SKILLHUB_CONFIG_DIR 可覆盖目录，测试用）。
+ * 根清单是个人机器的登记，不进本公开仓；`skillhub roots import <旧工作区目录>` 一次性从旧位置导入。
+ * install、update、scan 全部读这里（SKILLHUB_CONFIG_DIR 可覆盖目录，测试用）。
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';

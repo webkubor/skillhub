@@ -47,16 +47,16 @@ test('directory hash is deterministic and matches snapshot copy', () => {
   assert.equal(computeDirectoryHash(meta.snapshot_dir).hash, a.hash);
 });
 
-test('listSnapshots merges legacy CortexOS dir read-only, newest first', () => {
+test('listSnapshots merges legacy dir read-only, newest first', () => {
   const { tmp, skillDir } = fixture();
-  const legacy = join(tmp, 'cortex', 'var', 'skill-snapshots');
+  const legacy = join(tmp, 'legacy-ws', 'var', 'skill-snapshots');
   const old = join(legacy, 'my-skill', '0.0.9-20200101-000000-deadbeef');
   mkdirSync(old, { recursive: true });
   writeFileSync(join(old, 'snapshot.json'), JSON.stringify({ id: 'my-skill@deadbeef', skill_name: 'my-skill', version: '0.0.9', snapshot_dir: '/moved/away', created_at: '2020-01-01T00:00:00Z', hash: 'deadbeef'.repeat(8), files: [] }));
   const data = join(tmp, 'data');
-  const prev = { d: process.env.SKILLHUB_DATA_DIR, c: process.env.CORTEXOS_ROOT };
+  const prev = { d: process.env.SKILLHUB_DATA_DIR, c: process.env.SKILLHUB_LEGACY_ROOT };
   process.env.SKILLHUB_DATA_DIR = data;
-  process.env.CORTEXOS_ROOT = join(tmp, 'cortex');
+  process.env.SKILLHUB_LEGACY_ROOT = join(tmp, 'legacy-ws');
   try {
     const meta = createSnapshot(skillDir);
     assert.ok(meta.snapshot_dir.startsWith(join(data, 'skill-snapshots')));
@@ -64,7 +64,7 @@ test('listSnapshots merges legacy CortexOS dir read-only, newest first', () => {
     assert.deepEqual(list.map((s) => s.version), ['0.1.0', '0.0.9']);
     assert.equal(list[1].snapshot_dir, old, 'stale recorded path is replaced by the real location');
   } finally {
-    for (const [k, v] of [['SKILLHUB_DATA_DIR', prev.d], ['CORTEXOS_ROOT', prev.c]]) {
+    for (const [k, v] of [['SKILLHUB_DATA_DIR', prev.d], ['SKILLHUB_LEGACY_ROOT', prev.c]]) {
       if (v === undefined) delete process.env[k]; else process.env[k] = v;
     }
   }

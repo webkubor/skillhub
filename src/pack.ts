@@ -1,7 +1,7 @@
 /**
  * Skill 确定性发布包（.skill = zip）。
  *
- * 2026-12-04 从 CortexOS internal/skill/pack.go 与 cmd/skill_scope.go 的打包门禁迁入（webkubor/skillhub#7）。
+ * 2026-12-04 归集为独立打包与发布门禁模块（webkubor/skillhub#7）。
  * 保留的安全行为：
  *   - manifest 契约校验（contract.ts validateManifest）与不安全 name 拦截
  *   - publish: never 永不打包；scope: company 永不打包；公司痕迹命中且未显式 personal 拦下
@@ -18,7 +18,7 @@ import { posix, dirname, extname, join, relative, resolve, sep, isAbsolute } fro
 import { crc32, deflateRawSync } from 'node:zlib';
 import { parse as parseYaml } from 'yaml';
 import { FRONTMATTER_BLOCK, parseManifest, validateManifest, validateSkillName } from './contract.js';
-import { isExcluded, legacyCortexRoot } from './snapshot.js';
+import { isExcluded } from './snapshot.js';
 import { loadCompanyTracePattern, loadScopeFile, scopeGuard, scopeIndex } from './scope.js';
 
 export interface PackageOptions {

@@ -5,7 +5,7 @@ import { BUILTIN_RUNTIMES, loadRoots, scanRoots } from './config.js';
 
 /**
  * 默认扫描根：从唯一根清单（~/.config/skillhub/roots*.txt + 运行时目录）计算，见 config.ts。
- * 2026-12-04 前这里是一份手写列表，和 CortexOS 的 var/skill-roots.txt 各写各的。
+ * 统一从 ~/.config/skillhub/roots*.txt 读取扫描根。
  */
 export const DEFAULT_ROOTS: string[] = (() => {
   try {

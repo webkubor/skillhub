@@ -1,11 +1,11 @@
 /**
  * 把自己维护的 skill 装到本机各 Agent 运行时目录（默认软链）。
- * 2026-12-04 自 CortexOS scripts/skill/install.mjs 迁入（webkubor/skillhub#7）。
+ * Skill 软链分发安装模块（webkubor/skillhub#7）。
  *
  * - 技能来源：唯一根清单的「自己维护」部分（config.ts）。第三方根不进安装分发：
  *   原脚本注释写明 2026-11-17 清退 282 个第三方 skill 的教训，但代码仍把第三方注册表拼了进去，迁入时按注释意图修正。
  * - 集合名：参数等于某个根所在仓库的目录名（如 writing-standard-skills）时，展开为该根下全部 skill，
- *   不再依赖 CortexOS 的 skill-origins.json。
+ *   直接读取 ~/.config/skillhub 配置。
  * - 覆盖与卸载一律「挪而不删」，备份在 ~/.local/state/skill-install/install-backups。
  */
 import { randomUUID } from 'node:crypto';
@@ -41,7 +41,7 @@ export function discoverInstallable(roots: string[] = loadRoots().source): Insta
     if (depth <= 0) return;
     for (const child of subDirs(dir)) visit(join(dir, child), root, depth - 1);
   };
-  // 一仓一 skill（根即 skill）或一仓多 skill（根下子目录）；分类目录再下一层（如 CortexOS/skills/<cat>/<name>）。
+  // 一仓一 skill（根即 skill）或一仓多 skill（根下子目录）；分类目录再下一层（如 workspace/skills/<cat>/<name>）。
   for (const root of roots) visit(root, root, 2);
   return [...found.values()];
 }
@@ -85,7 +85,7 @@ export function runInstall(opts: InstallOptions): number {
     return 1;
   }
   if (!info.configured && !opts.names.length && !opts.list && !opts.check) {
-    err(`error: 还没有根清单（${join(info.configDir, 'roots.txt')}），拒绝按内置兜底根批量安装；先 skillhub roots import <CortexOS 目录>，或指明 skill 名`);
+    err(`error: 还没有根清单（${join(info.configDir, 'roots.txt')}），拒绝按内置兜底根批量安装；先 skillhub roots import <旧工作区目录>，或指明 skill 名`);
     return 1;
   }
   const all = discoverInstallable(info.source);

@@ -44,7 +44,7 @@ Usage:
   skillhub export-guild [--json]                        # 只导出已开放且通过门禁的 Skill，供 Agent Guild 发布
   skillhub publish-guild [--json]                       # 导出并发布到 Agent Guild（需 GUILD_INGEST_TOKEN）
   skillhub snapshot <skill|path> [--out <dir>] [--json] [-l|--list]  # 整改前冻结不可变基线快照
-  skillhub snapshot list <skill>                        # 查看某 Skill 的历史快照（含旧 CortexOS 快照）
+  skillhub snapshot list <skill>                        # 查看某 Skill 的历史快照（含旧工作区快照）
   skillhub diff <skill|path> [snapshot-id|dir] [--json] # 对比当前与快照：文件增删改 + Token 变化
   skillhub pack <skill|path> [-o|--out <file>] [-f|--overwrite] [--json]  # 确定性 .skill 发布包（publish: never 等门禁拦截）
   skillhub eval <skill-name-or-path> [--json] [--root <dir>] ...  # 评测集静态触发匹配 + 依赖契约（bins/anyBins/env）校验；未通过退出码 1
@@ -52,11 +52,11 @@ Usage:
   skillhub visibility <skill> open|closed [--note <text>] # 本地开源/闭源口径，不改远端仓库
   skillhub origin set <skill> <origin>                 # 来源标记 private|managed:<repo>|opensource:<owner/name>（写侧车）
   skillhub origin list [--json]                       # 列出来源侧车登记
-  skillhub origin import [<legacy-file>] [--dry-run]  # 无参数=按真实来源批量登记；给文件=从 CortexOS 旧登记一次性导入
+  skillhub origin import [<legacy-file>] [--dry-run]  # 无参数=按真实来源批量登记；给文件=从旧登记文件一次性导入
   skillhub scope list [--scope company|personal|unclassified] [--json]
   skillhub scope set <skill> company|personal [--note <text>]
   skillhub scope check <skill>                        # 出口门禁：公司技能/公司痕迹/publish: never 拦下（退出码 1）
-  skillhub scope import <legacy-file> [--dry-run]     # 从 CortexOS var/skill-scopes.json 一次性导入
+  skillhub scope import <legacy-file> [--dry-run]     # 从旧 var/skill-scopes.json 一次性导入
   skillhub status [--json]          # gh/glab CLI 登录状态小灯
   skillhub relations [--json]       # Skill ↔ GitHub/GitLab 仓库关系（自有/第三方/未关联）
   skillhub bump <skill-name-or-path> [patch|minor|major|x.y.z] [--write|-w] [--initial x.y.z] [--json]
@@ -86,7 +86,7 @@ Options:
 Notes:
   skillhub is the source of truth for skill management.
   Telemetry lives in local SQLite (SKILLHUB_DATA_DIR to override).
-  Snapshots live in $SKILLHUB_DATA_DIR/skill-snapshots; legacy $CORTEXOS_ROOT/var/skill-snapshots is listed read-only.
+  Snapshots live in $SKILLHUB_DATA_DIR/skill-snapshots; legacy $SKILLHUB_LEGACY_ROOT/var/skill-snapshots is listed read-only when set.
   origin/scope registries: ~/.config/skillhub/skill-origins.json, skill-scopes.json
   (SKILLHUB_ORIGINS_FILE / SKILLHUB_SCOPES_FILE to override). scan applies both:
   origin = sidecar > frontmatter > private; scope = frontmatter > registry > "".
@@ -259,7 +259,7 @@ async function main(): Promise<void> {
     return;
   }
   if (opts.command === 'eval') {
-    // 与 `cs skill eval` 兼容：恰好一个位置参数，--json 输出报告；未通过/出错退出 1。
+    // CLI 契约：恰好一个位置参数，--json 输出报告；未通过/出错退出 1。
     try {
       if (opts.positionals.length !== 1) throw new Error(`accepts 1 arg(s), received ${opts.positionals.length}`);
       const target = opts.positionals[0];

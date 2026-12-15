@@ -1,7 +1,7 @@
 /**
  * `skillhub snapshot | diff | pack` 命令入口。
  *
- * 参数与退出码对齐 CortexOS `cs skill snapshot|diff|pack`（cobra），cs 会把参数原样转发过来：
+ * snapshot / diff / pack 子命令参数与退出码契约：
  *   snapshot <skill-name-or-path> [--out <dir>] [--json] [-l|--list]
  *   snapshot list <skill-name>
  *   diff <skill-name-or-path> [snapshot-id-or-dir] [--json]
@@ -114,7 +114,7 @@ const SNAPSHOT_USAGE = `Usage:
   skillhub snapshot list <skill-name>
 
 默认存储: <SKILLHUB_DATA_DIR>/skill-snapshots/<skill>/<version>-<timestamp>-<hash>
-旧 CortexOS 快照（<CORTEXOS_ROOT>/var/skill-snapshots）只读兼容，一并列出。
+旧工作区快照（<SKILLHUB_LEGACY_ROOT>/var/skill-snapshots）只读兼容，一并列出。
 `;
 const DIFF_USAGE = `Usage:
   skillhub diff <skill-name-or-path> [snapshot-id-or-dir] [--json]

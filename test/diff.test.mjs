@@ -10,7 +10,7 @@ test('estimateTokens ranges match Go cases', () => {
     ['', 0, 0],
     ['Hello world this is a test prompt.', 5, 15],
     ['这是一个测试提示词，用于计算技能的正文长度。', 15, 35],
-    ['调用 cs skill diff 对比两版 SKILL.md 的 token 变化。', 15, 40],
+    ['调用 skillhub diff 对比两版 SKILL.md 的 token 变化。', 15, 40],
   ];
   for (const [text, min, max] of cases) {
     const got = estimateTokens(text);

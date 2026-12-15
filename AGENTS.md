@@ -12,7 +12,7 @@
 - `src/usage.ts`：本地 SQLite：使用记录、生命周期、来源可见性。
 - `src/origin.ts`：来源标记侧车（origin），登记在 `~/.config/skillhub/skill-origins.json`，不进仓库。
 - `src/scope.ts`：公司边界（scope）裁决、公司痕迹扫描与出口门禁，登记在 `~/.config/skillhub/skill-scopes.json`。
-- `src/cli-origin.ts`：`origin` / `scope` 子命令（origin 参数与退出码与 `cs skill origin` 兼容）。
+- `src/cli-origin.ts`：`origin` / `scope` 子命令（origin 参数与退出码保持稳定）。
 - `src/profile.ts`：每个 Skill 的版本、生命周期、来源、频次、agent 聚合档案。
 - `src/agent-run.ts`：网页一键调用本机 Claude Code / Codex 诊断或修复 Skill（命令模板、一次性令牌、来源校验）。
 - `DESIGN.md`：本地网页设计契约；改 UI 前先读。
