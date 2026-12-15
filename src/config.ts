@@ -15,6 +15,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { RUNTIMES as AGENT_KIT_RUNTIMES } from '@webkubor/agent-kit/ui';
 
 export interface Runtime {
   name: string;
@@ -25,17 +26,17 @@ export interface Runtime {
   note?: string;
 }
 
-/** 内置运行时表（自 CortexOS registry/skill-runtimes.json 迁入）。 */
+/** 内置运行时表（真源来自 @webkubor/agent-kit，外加通用第三方兜底区）。 */
 export const BUILTIN_RUNTIMES: Runtime[] = [
-  { name: 'claude', dir: '.claude/skills', install: true, scan_links: true, note: 'Claude Code / Claude 桌面端' },
-  { name: 'codex', dir: '.codex/skills', install: true, scan_links: true, note: 'OpenAI Codex CLI' },
+  ...AGENT_KIT_RUNTIMES.map((rt) => ({
+    name: rt.id,
+    dir: rt.skillsDir.replace(/^~\//, ''),
+    install: true,
+    scan_links: true,
+    ...(rt.profiles ? { profiles: true } : {}),
+    note: rt.name,
+  })),
   { name: 'agents', dir: '.agents/skills', install: true, scan_links: true, note: '通用第三方兜底区' },
-  { name: 'cursor', dir: '.cursor/skills', install: true, scan_links: true, note: 'Cursor' },
-  { name: 'opencode', dir: '.config/opencode/skills', install: true, scan_links: true, note: 'opencode CLI' },
-  { name: 'gemini', dir: '.gemini/config/skills', install: true, scan_links: true, note: 'Gemini CLI' },
-  { name: 'dsh', dir: '.dsh/skills', install: true, scan_links: true, note: 'DeepSeek Harness 桌面端' },
-  { name: 'magpie', dir: '.config/magpie/library/skills', install: true, scan_links: true, note: 'Magpie 本地网关的 skill 库' },
-  { name: 'hermes', dir: '.hermes/skills', install: true, scan_links: true, profiles: true, note: 'Hermes 本体；另含 ~/.hermes/profiles 下各 profile 的 skills 目录' },
 ];
 
 /** 根清单还没导入时的兜底（沿用本仓旧 DEFAULT_ROOTS 的源码区）。 */

@@ -23,6 +23,7 @@
   "license": "MIT",
   "dependencies": {
     "@hono/node-server": "^2.1.3",
+    "@webkubor/agent-kit": "github:webkubor/agent-kit",
     "alipay-sdk": "^4.14.0",
     "hono": "^4.7.4",
     "yaml": "^2.6.1",
