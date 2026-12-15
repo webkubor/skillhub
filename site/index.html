@@ -4,20 +4,115 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SkillHub — 所有 Agent Skills，一张本地清单</title>
-  <meta name="description" content="为 Claude Code、Codex、Hermes 等 Agent 打造的本地 Skill 托盘：统一扫描来源、版本、调用频次与上架安全门禁，正本留在原仓库，统计留在本机 SQLite。">
+  <meta name="description" content="为 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity 打造的本地 Agent Skills 控制台：统一扫描来源、版本、调用频次、跨机配置同步与上架前安全门禁，正文留在原仓库，统计留在本机 SQLite。">
+  <meta name="keywords" content="SkillHub, Agent Skills, Claude Code Skills, Codex Skills, Hermes, AI Agent CLI, SKILL.md, 本地技能管理, Skill 审计, Skill 统计">
   <meta name="author" content="webkubor">
   <link rel="author" href="https://github.com/webkubor">
   <link rel="canonical" href="https://webkubor.github.io/skillhub/">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="SkillHub LLM Documentation">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SkillHub">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="SkillHub — 所有 Agent Skills，一张本地清单">
-  <meta property="og:description" content="为 Claude Code、Codex、Hermes 等 Agent 打造的本地 Skill 托盘：统一扫描来源、版本、调用频次与上架安全门禁。">
+  <meta property="og:description" content="为 Claude Code、Codex、Hermes 等 Agent 打造的本地 Skill 管理中心：统一扫描来源、版本、调用频次、跨机同步与上架安全门禁。">
   <meta property="og:url" content="https://webkubor.github.io/skillhub/">
+  <meta property="og:image" content="https://webkubor.github.io/skillhub/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SkillHub 本地 Agent Skills 控制台界面预览">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SkillHub — 所有 Agent Skills，一张本地清单">
+  <meta name="twitter:description" content="统一扫描 Claude Code、Codex、Hermes 等多 Agent 的本地 Skills 来源、版本、调用频次与上架安全门禁。">
+  <meta name="twitter:image" content="https://webkubor.github.io/skillhub/assets/og-image.png">
+  <meta name="twitter:image:alt" content="SkillHub 本地 Agent Skills 控制台界面预览">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SkillHub","applicationCategory":"DeveloperApplication","operatingSystem":"macOS","author":{"@type":"Person","name":"webkubor","url":"https://github.com/webkubor"},"url":"https://webkubor.github.io/skillhub/"}
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SkillHub",
+        "alternateName": "Agent Skills Local Console",
+        "description": "Local-first CLI and web dashboard for Claude Code, Codex, Hermes, DeepSeek (dsh), and Antigravity: scan installed Agent Skills, verify health and security policies, sync personal configs, and track usage in local SQLite.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux",
+        "softwareVersion": "1.3.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/webkubor/skillhub",
+        "url": "https://webkubor.github.io/skillhub/",
+        "image": "https://webkubor.github.io/skillhub/assets/og-image.png",
+        "screenshot": "https://webkubor.github.io/skillhub/assets/console.png",
+        "featureList": [
+          "Scan Agent Skills across Claude Code, Codex, Hermes, DeepSeek (dsh), and Antigravity",
+          "Pre-publish security and visibility audit gate (doctor and audit)",
+          "Repository relation mapping and multi-repo progress tracking",
+          "Local SQLite read and execution outcome telemetry",
+          "Multi-machine personal origin and scope Git sync"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "webkubor",
+          "url": "https://github.com/webkubor"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "SkillHub 会把我的 Skill 文件挪走吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。Skill 正文始终留在你的原仓库或 Agent 目录中，SkillHub 只读取元信息并把调用记录写进本机 SQLite。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "和直接用文件系统搜索有什么区别？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "文件系统看不到同一个 Skill 在 Claude Code、Codex、Hermes 里谁是主本、谁版本落后，也看不到哪些 Skill 经常失败或含有泄露风险。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "支持哪些 AI Coding Agent？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支持扫描、软链分发与读取回执采集 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity，也支持通过 roots.txt 添加任意自定义目录。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "多台电脑之间如何同步我的 Skill 分类与归属配置？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "运行 skillhub sync init 关联你自己的私有 Git 仓库，即可按条目安全合并 origins、scopes 与排除名单；本机目录布局 roots*.txt 不同步，避免路径冲突。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "支持 macOS 桌面常驻吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支持。仓库 mac/ 目录提供原生 Swift 菜单栏托盘壳 SkillHub.app，启动自动拉起本地服务，退出即清理。"
+            }
+          }
+        ]
+      }
+    ]
+  }
   </script>
+  <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="assets/logo-dark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -27,28 +122,29 @@
       <img src="assets/logo-dark.svg" alt="SkillHub" width="24" height="24">
       <span>SkillHub</span>
     </a>
-    <nav class="nav">
+    <nav class="nav" aria-label="主导航">
       <a href="#tour">功能演示</a>
       <a href="#cli">命令矩阵</a>
       <a href="#install">快速安装</a>
       <a href="#faq">问答</a>
-      <a href="pricing.html">盘点报告 · $15</a>
-      <a class="gh-link" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener">GitHub</a>
+      <a href="pricing.html" data-track="nav_pricing">盘点报告 · $15</a>
+      <button type="button" class="nav-btn" data-open-feedback>反馈</button>
+      <a class="gh-link" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="nav_github">GitHub</a>
     </nav>
   </header>
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">AGENT SKILLS LOCAL CONSOLE</p>
+      <p class="eyebrow">AGENT SKILLS LOCAL CONSOLE · v1.3</p>
       <h1>所有 Agent Skills，<br>一张本地清单。</h1>
       <p class="lead">
-        在 Claude Code、Codex、DeepSeek (dsh)、Hermes 里装了几十个技能？<br>
-        SkillHub 把来源、版本、调用频次和发布风险摆在一张本地看板里，正文留在原仓库，记录留在本机 SQLite。
+        在 Claude Code、Codex、DeepSeek (dsh)、Hermes 或 Antigravity 里装了几十个技能？<br>
+        SkillHub 把来源、版本、调用频次、跨机同步和发布风险摆在一张本地看板里，正文留在原仓库，记录留在本机 SQLite。
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="#install">从源码安装</a>
-        <a class="btn ghost" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener">查看源码</a>
-        <a class="btn ghost" href="skillhub://open">已安装？打开 SkillHub</a>
+        <a class="btn primary" href="#install" data-track="hero_install">从源码安装</a>
+        <a class="btn ghost" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="hero_github">查看源码</a>
+        <a class="btn ghost" href="skillhub://open" data-track="hero_open_app">已安装？打开 SkillHub</a>
       </div>
       <div class="stage-card">
         <div class="stage-tabs" role="tablist" aria-label="SkillHub 视图切换">
@@ -56,7 +152,7 @@
           <button class="tab" role="tab" aria-selected="false" data-shot="detail">技能档案与诊断</button>
         </div>
         <figure class="shot-frame">
-          <img id="shot-img" src="assets/console.png" alt="SkillHub 调用统计看板">
+          <img id="shot-img" src="assets/console.png" alt="SkillHub 调用统计看板" width="2160" height="1410">
           <figcaption id="shot-cap">统一汇总每个 Skill 的来源目录、近期调用频次、成功率与 Agent 分布。</figcaption>
         </figure>
       </div>
@@ -71,12 +167,12 @@
       <article class="pillar">
         <span class="num">02</span>
         <h2>查使用</h2>
-        <p>用 <code>skillhub use</code> 登记每次任务结果（<code>success / partial / failed</code>），按技能、Agent 与时间窗口聚合成功率与高频问题。</p>
+        <p>自动采集多 Agent 真实读取回执，配合 <code>skillhub run</code> / <code>use</code> 登记任务结果，按技能、Agent 与时间窗口聚合成功率。</p>
       </article>
       <article class="pillar">
         <span class="num">03</span>
         <h2>守门禁</h2>
-        <p>内置 <code>doctor</code> 与 <code>audit</code>：上线前自动拦截坏 frontmatter、明文密钥、<code>publish: never</code> 与闭源仓误发风险。</p>
+        <p>内置 <code>doctor</code>、<code>audit</code> 与 <code>sync</code>：上线前自动拦截坏 frontmatter、明文密钥、<code>publish: never</code> 与闭源仓误发风险。</p>
       </article>
     </section>
 
@@ -89,8 +185,8 @@
         <div class="cli-row"><code>skillhub scan --json</code><span>扫描全量 Skill 清单、分类与来源目录</span></div>
         <div class="cli-row"><code>skillhub doctor</code><span>检查损坏的 frontmatter 与缺失版本号</span></div>
         <div class="cli-row"><code>skillhub audit --json</code><span>上架前安全与口径冲突门禁，阻断返回非零退出码</span></div>
-        <div class="cli-row"><code>skillhub relations</code><span>校准 Skill 与 GitHub / GitLab 仓库归属关系</span></div>
-        <div class="cli-row"><code>skillhub frequency 7</code><span>查看近 7 天调用频次与调用 Agent 分布</span></div>
+        <div class="cli-row"><code>skillhub progress</code><span>查看所有 Skill 仓库版本、Tag、上游同步与契约欠账</span></div>
+        <div class="cli-row"><code>skillhub sync</code><span>通过个人私有 Git 仓跨机按条目安全同步分类与归属配置</span></div>
         <div class="cli-row"><code>skillhub serve --port 4319</code><span>启动本地 Web 看板（配套 macOS 原生托盘壳）</span></div>
       </div>
     </section>
@@ -122,6 +218,14 @@ skillhub serve --port 4319</code></pre>
         <p>文件系统看不到同一个 Skill 在 Claude Code、Codex、Hermes 里谁是主本、谁版本落后，也看不到哪些 Skill 经常失败或含有泄露风险。</p>
       </details>
       <details>
+        <summary>支持哪些 AI Coding Agent？</summary>
+        <p>支持扫描、软链分发与读取回执采集 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity，也支持通过 <code>~/.config/skillhub/roots.txt</code> 添加任意自定义目录。</p>
+      </details>
+      <details>
+        <summary>多台电脑之间如何同步我的 Skill 分类与归属配置？</summary>
+        <p>运行 <code>skillhub sync init &lt;私有远端&gt;</code> 关联你的私有 Git 仓库，即可按条目安全合并 origins、scopes 与排除名单；本机目录布局 <code>roots*.txt</code> 不同步，避免路径冲突。</p>
+      </details>
+      <details>
         <summary>支持 macOS 桌面常驻吗？</summary>
         <p>支持。仓库 <code>mac/</code> 目录提供原生 Swift 菜单栏托盘壳 <code>SkillHub.app</code>，启动自动拉起本地服务，退出即清理。</p>
       </details>
@@ -129,12 +233,47 @@ skillhub serve --port 4319</code></pre>
   </main>
 
   <footer class="footer">
-    <span>SkillHub · MIT License</span>
+    <span>SkillHub v1.3.0 · MIT License</span>
     <div class="footer-links" style="flex-wrap:wrap">
+      <button type="button" class="footer-btn" data-open-feedback>问题反馈</button> ·
       <a href="pricing.html">定价</a> · <a href="terms.html">服务条款</a> · <a href="privacy.html">隐私政策</a> · <a href="refund.html">退款政策</a> · <a href="contact.html">联系我们</a>
       <a href="llms.txt">llms.txt</a>
-      <a href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="footer_github">GitHub</a>
     </div>
   </footer>
+
+  <dialog id="feedback-dialog" class="feedback-dialog" aria-labelledby="feedback-title">
+    <div class="feedback-head">
+      <h2 id="feedback-title">问题反馈与建议</h2>
+      <button type="button" class="feedback-close" data-close-feedback aria-label="关闭">&times;</button>
+    </div>
+    <form id="feedback-form" class="feedback-form">
+      <label>
+        <span>反馈类型</span>
+        <select name="kind">
+          <option value="request">功能建议 (Request)</option>
+          <option value="bug">故障缺陷 (Bug)</option>
+          <option value="question">使用咨询 (Question)</option>
+        </select>
+      </label>
+      <label>
+        <span>标题</span>
+        <input name="title" required maxlength="120" placeholder="简要描述问题或建议">
+      </label>
+      <label>
+        <span>详细描述</span>
+        <textarea name="body" required rows="4" maxlength="4000" placeholder="复现步骤、运行环境或期望效果"></textarea>
+      </label>
+      <label>
+        <span>联系方式（选填）</span>
+        <input name="contact" maxlength="120" placeholder="邮箱或称呼">
+      </label>
+      <p id="feedback-status" class="feedback-status" role="status" aria-live="polite"></p>
+      <div class="feedback-actions">
+        <button type="button" class="btn ghost" data-close-feedback>取消</button>
+        <button id="feedback-submit" type="submit" class="btn primary">提交反馈</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

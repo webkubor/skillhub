@@ -1,0 +1,5 @@
+Contact: mailto:skillhub@museav.top
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: zh-CN, en
+Canonical: https://webkubor.github.io/skillhub/.well-known/security.txt
+Policy: https://github.com/webkubor/skillhub/blob/main/SECURITY.md

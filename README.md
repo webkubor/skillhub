@@ -2,11 +2,16 @@
 
 在 Claude Code、Codex 等工具里装了很多 Agent Skills？SkillHub 把它们列在一张本地清单中，让你找到每项技能的来源、版本，以及最近有没有登记过使用结果。
 
-[从源码安装](#快速开始) · [查看技能档案](#技能档案) · [CLI 命令](#命令) · [![CI](https://github.com/webkubor/skillhub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/webkubor/skillhub/actions/workflows/ci.yml)
+[官网](https://webkubor.github.io/skillhub/) · [安装与快速开始](#安装与快速开始) · [查看技能档案](#技能档案) · [CLI 命令](#命令) · [常见问题](#常见问答与故障排查)
+
+[![CI](https://github.com/webkubor/skillhub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/webkubor/skillhub/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/webkubor/skillhub?sort=semver)](https://github.com/webkubor/skillhub/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.13-339933.svg)](package.json)
 
 ![SkillHub 调用统计页，使用示例数据展示技能使用频次与 Agent 分布](assets/screenshots/console.png)
 
-## 快速开始
+## 安装与快速开始
 
 准备好 Git，推荐使用 Node.js 24。最低支持 Node.js 22.13.0；使用 23.x 时需要 23.4.0 或更高版本，以便直接使用内置 SQLite。在 macOS 或 Linux 终端运行：
 
@@ -19,7 +24,7 @@ npm run build:all
 skillhub serve --port 4319
 ```
 
-在浏览器打开 [本地控制台](http://127.0.0.1:4319)。若终端找不到 `skillhub`，可在仓库目录运行 `node dist/cli.js serve --port 4319`。
+在浏览器打开 [本地控制台](http://127.0.0.1:4319)（更多说明见 [SkillHub 官网](https://webkubor.github.io/skillhub/)）。若终端找不到 `skillhub`，可在仓库目录运行 `node dist/cli.js serve --port 4319`。
 
 ## 技能档案
 
@@ -84,3 +89,25 @@ skillhub serve --port 4319
 ### 收起默认技能入口
 
 在 `~/.config/skillhub/explicit-skills.txt` 中每行填写一个技能的完整名称。空行和以 `#` 开头的行会被忽略。SkillHub 和支持该文件的 CortexOS 共享这份本机名单。默认扫描、控制台和搜索收起这些入口，`skillhub profile <名称>` 与 `cs skill show <名称>` 仍可按完整名称访问。名单也可通过 `SKILLHUB_EXPLICIT_SKILLS_FILE` 指定。第三方技能文件可照常更新。
+
+## 配置与环境变量
+
+| 环境变量 / 文件 | 默认值 | 说明 |
+|---|---|---|
+| `SKILLHUB_CONFIG_DIR` | `~/.config/skillhub` | 个人根清单（`roots.txt`）、来源归属（`skill-origins.json` / `skill-scopes.json`）与隐私词表目录 |
+| `SKILLHUB_DATA_DIR` | `~/.local/share/skillhub` | 本地 SQLite 遥测数据库存储目录 |
+| `SKILLHUB_EXPLICIT_SKILLS_FILE` | `~/.config/skillhub/explicit-skills.txt` | 默认收起、按全名调用的技能名单 |
+| `SKILLHUB_AGENT` / `SKILLHUB_SESSION` | 自动识别 | 运行 `skillhub run` 时显式标记调用 Agent 与会话 ID |
+
+本地控制台提供只读及本地配置 REST API（`GET /api/scan`、`/api/doctor`、`/api/stats`、`/api/relations`、`/api/profiles`、`/api/progress`、`POST /api/visibility` 与 `GET /api/events` SSE 推流）。
+
+## 常见问答与故障排查
+
+- **终端提示 `command not found: skillhub`？**
+  检查 `~/.local/bin` 是否在 `PATH` 中，或重新运行 `./install.sh`；也可直接在仓库目录执行 `node dist/cli.js <命令>`。
+- **Node.js 报 `node:sqlite` 不存在？**
+  升级到 Node.js `>=22.13.0`（推荐 `24.x`）；若使用 `23.x` 需 `>=23.4.0`。
+- **多台电脑如何同步 `origins` / `scopes` 且不冲突？**
+  执行 `skillhub sync init <你的私有 Git 远端>` 后日常运行 `skillhub sync`（`skillhub update` 会顺带执行）。`roots*.txt` 为本机目录布局不同步。
+- **发现问题或有功能建议？**
+  前往 [SkillHub 官网](https://webkubor.github.io/skillhub/) 点击「反馈」，或在 [GitHub Issues](https://github.com/webkubor/skillhub/issues) 提交工单。

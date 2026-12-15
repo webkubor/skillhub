@@ -1,0 +1,30 @@
+# SkillHub
+
+> Local-first Agent Skills registry, usage telemetry, distribution manager, and pre-publish audit console for Claude Code, Codex, DeepSeek (dsh), Hermes, and Antigravity.
+
+- Website: https://webkubor.github.io/skillhub/
+- Repository: https://github.com/webkubor/skillhub
+- Version: 1.3.0
+- License: MIT
+- Runtime: Git + Node.js >= 22.13.0 (recommended 24.x, built-in `node:sqlite`)
+
+## Repository Map
+- [README.md](README.md): Overview, installation, CLI matrix, configuration, and FAQ.
+- [SKILL.md](SKILL.md): Agent-facing skill specification, triggers, and command reference.
+- [AGENTS.md](AGENTS.md): Repository conventions and engineering constraints for coding agents.
+- [CHANGELOG.md](CHANGELOG.md): Release history and SemVer notes.
+- [DESIGN.md](DESIGN.md): Bloom OKLCH visual system and brand assets.
+- [SECURITY.md](SECURITY.md): Security policy and vulnerability reporting.
+- [docs/adr-001-tech-stack.md](docs/adr-001-tech-stack.md): Architectural decision record for local SQLite + standalone CLI.
+- `src/`: TypeScript CLI, scanner, SQLite telemetry store, contract validator, Hono API server, and multi-machine Git sync.
+- `web/`: Local Next.js console UI bundled for `skillhub serve --port 4319`.
+- `site/`: Public GitHub Pages landing site (`https://webkubor.github.io/skillhub/`), SEO/GEO assets, and unified telemetry/feedback widget.
+- `mac/`: Native Swift macOS menu bar wrapper (`SkillHub.app`).
+- `test/`: Automated Node test suite (`npm test`).
+
+## Quick Commands
+- Build CLI & web console: `npm run build:all`
+- Typecheck: `npm run typecheck`
+- Test: `npm test`
+- Run local console: `skillhub serve --port 4319`
+- Scan / health / audit: `skillhub scan --json`, `skillhub doctor`, `skillhub audit --json`

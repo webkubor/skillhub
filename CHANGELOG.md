@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0 (2026-12-15)
+
+官宣官网上线、SEO/GEO 全面补齐、统一埋点与用户反馈接入，以及首个正式 GitHub Release。
+
+- 新增 SkillHub 官宣站点（`https://webkubor.github.io/skillhub/`）与 GitHub Pages 自动部署工作流，配套离线盘点报告工具定价与政策页。
+- 接入统一埋点（`api.webkubor.online/v1/analytics/events`）与在线反馈弹窗（`api.webkubor.online/v1/feedback/submit`），同时覆盖本地控制台与公开官网。
+- 补齐 SEO / GEO 与 AI 可读性基建：生成 1200×630 `og-image.png`、`favicon.ico`、`apple-touch-icon.png`，完善 `SoftwareApplication` + `FAQPage` JSON-LD、全站 `sitemap.xml`、`.well-known/security.txt`、`humans.txt`、仓库与站点双 `llms.txt` 及 `.github/copilot-instructions.md`。
+- 重构接入 `@webkubor/agent-kit` 的运行时注册表，登记 `skillhub://` macOS URL 协议。
+- 补齐 `SECURITY.md`、`CONTRIBUTING.md`、Issue 模板与 README 安装/配置/FAQ 章节。
+
 ## 1.2.0 (2026-12-04)
 
 个人配置跨机同步：origins / scopes 搬进 `~/.config/skillhub` 后，不再跟着 CortexOS 的 git 同步到其他机器，这一版补上。

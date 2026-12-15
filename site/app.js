@@ -1,3 +1,5 @@
+import { initFeedbackDialog, trackEvent } from './telemetry.js';
+
 const shots = {
   console: {
     src: 'assets/console.png',
@@ -27,6 +29,7 @@ document.querySelectorAll('.tab[data-shot]').forEach((btn) => {
     img.src = item.src;
     img.alt = item.alt;
     cap.textContent = item.cap;
+    trackEvent('tab_switch', { tab: key });
   });
 });
 
@@ -36,8 +39,11 @@ copyBtn?.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(cmd.textContent.trim());
     copyBtn.textContent = '已复制';
+    trackEvent('copy_install');
     setTimeout(() => { copyBtn.textContent = '复制命令'; }, 1800);
   } catch {
     copyBtn.textContent = '请手动复制';
   }
 });
+
+initFeedbackDialog();

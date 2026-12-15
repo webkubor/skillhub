@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 const FEEDBACK_API = 'https://api.webkubor.online/v1/feedback/submit';
 const ANALYTICS_API = 'https://api.webkubor.online/v1/analytics/events';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 export function trackSkillHubEvent(event: string, properties: Record<string, unknown> = {}) {
   try {

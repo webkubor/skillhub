@@ -1,15 +1,47 @@
 # SkillHub
 
-> Local Agent Skills registry, usage telemetry, and pre-publish audit console for Claude Code, Codex, DeepSeek (dsh), and Hermes.
+> Local-first Agent Skills registry, usage telemetry, distribution manager, and pre-publish audit console for Claude Code, Codex, DeepSeek (dsh), Hermes, and Antigravity.
+> 面向 Claude Code、Codex、DeepSeek (dsh)、Hermes 与 Antigravity 的本地 Agent Skills 管理中心：统一扫描来源、版本、调用频次、跨机配置同步与上架前安全门禁。
 
+- Website: https://webkubor.github.io/skillhub/
 - Repository: https://github.com/webkubor/skillhub
-- License: MIT
-- Requirements: Git + Node.js >= 22.13.0 (recommended 24.x, uses built-in `node:sqlite`)
+- Version: 1.3.0
+- License: MIT (offline report tool available at https://webkubor.github.io/skillhub/pricing.html)
+- Author: webkubor (https://github.com/webkubor)
+- Contact: skillhub@museav.top
+- Requirements: Git + Node.js >= 22.13.0 (recommended 24.x, uses built-in `node:sqlite`, zero external DB)
+- Platforms: macOS, Linux (includes native macOS menu bar wrapper `mac/SkillHub.swift`)
 
-## Core Capabilities
-- `skillhub scan --json`: List installed skills, categories, and source paths.
-- `skillhub doctor`: Validate frontmatter and self-managed version fields.
-- `skillhub audit --json`: Pre-publish security & policy gate (detects private/public repo conflicts, plaintext secrets, `publish: never`, missing version/description).
-- `skillhub relations --json`: Match skills to GitHub/GitLab repositories via `git remote` and frontmatter.
-- `skillhub use <skill> --outcome <success|partial|failed>`: Record usage outcomes in local SQLite.
-- `skillhub serve --port 4319`: Launch local web dashboard (paired with native macOS menu bar wrapper `mac/SkillHub.swift`).
+## Problem Solved
+Developers running multiple coding agents (Claude Code, Codex, Hermes, DeepSeek dsh, Antigravity) end up with dozens of `SKILL.md` files scattered across repositories and runtime folders (`~/.claude/skills`, `~/.codex/skills`, `~/.agents/skills`, etc.). SkillHub keeps every skill file in its original Git repository, indexes metadata and usage telemetry into a local SQLite database, prevents accidental leaking of private/internal skills before publishing, and synchronizes personal skill origin/scope configs across machines.
+
+## Core CLI Workflows
+- `skillhub scan --json`: Discover all installed skills, categories, versions, and source directories from `~/.config/skillhub/roots*.txt`.
+- `skillhub doctor`: Detect broken YAML frontmatter and missing version fields in self-maintained skills.
+- `skillhub audit --json`: Pre-publish security & policy gate (detects private/public repo mismatches, plaintext secrets, `publish: never`, missing description/version; exits non-zero on blockers).
+- `skillhub relations --json`: Map skills to GitHub/GitLab repositories via `git remote` and frontmatter (`own-public`, `own-private`, `third-party`, `unlinked`).
+- `skillhub install [name|set]` / `skillhub update` / `skillhub sync`: Distribute self-maintained skills via symlinks to agent runtime directories, fast-forward update upstream repos, and sync personal origin/scope configs via a private Git repo.
+- `skillhub progress --json`: Show version, Git tag, upstream drift, uncommitted files, and contract debt per skill repository.
+- `skillhub reads --json` / `skillhub stats --json` / `skillhub frequency [days]` / `skillhub profile [skill]`: Track verified skill reads and task outcomes (`success | partial | failed`) across agents in local SQLite.
+- `skillhub snapshot` / `skillhub diff` / `skillhub pack` / `skillhub bump` / `skillhub eval`: Safe skill iteration, token-diff inspection, trigger evaluation, SemVer bumping, and deterministic `.skill` packaging.
+- `skillhub serve --port 4319`: Launch the local Next.js + Hono web console with live SSE remote control (`skillhub ui`).
+
+## Quick Start
+```bash
+git clone https://github.com/webkubor/skillhub.git
+cd skillhub
+npm ci && npm --prefix web ci
+npm run build:all
+./install.sh
+skillhub serve --port 4319
+```
+
+## Key Links & Pages
+- Official Website: https://webkubor.github.io/skillhub/
+- Offline Inventory Report Tool (Pricing): https://webkubor.github.io/skillhub/pricing.html
+- Contact & Support: https://webkubor.github.io/skillhub/contact.html
+- README: https://github.com/webkubor/skillhub/blob/main/README.md
+- Agent Skill Spec (`SKILL.md`): https://github.com/webkubor/skillhub/blob/main/SKILL.md
+- Changelog: https://github.com/webkubor/skillhub/blob/main/CHANGELOG.md
+- Security Policy: https://github.com/webkubor/skillhub/blob/main/SECURITY.md
+- Architecture Decision Record (ADR-001): https://github.com/webkubor/skillhub/blob/main/docs/adr-001-tech-stack.md

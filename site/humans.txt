@@ -1,0 +1,12 @@
+/* TEAM */
+Author: webkubor
+GitHub: https://github.com/webkubor
+Contact: skillhub@museav.top
+
+/* SITE */
+Name: SkillHub
+URL: https://webkubor.github.io/skillhub/
+Repository: https://github.com/webkubor/skillhub
+Last update: 2026-12-15
+Standards: HTML5, CSS3, ES Modules, Schema.org JSON-LD, llms.txt
+License: MIT
