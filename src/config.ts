@@ -14,8 +14,32 @@
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { RUNTIMES as AGENT_KIT_RUNTIMES } from '@webkubor/agent-kit/ui';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+interface AgentKitRuntime {
+  id: string;
+  name: string;
+  skillsDir: string;
+  profiles?: boolean;
+}
+
+function loadAgentKitRuntimes(): AgentKitRuntime[] {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i++) {
+    const candidate = join(dir, 'node_modules', '@webkubor', 'agent-kit', 'registry', 'runtimes.json');
+    if (existsSync(candidate)) {
+      const parsed = JSON.parse(readFileSync(candidate, 'utf8')) as { runtimes: AgentKitRuntime[] };
+      return parsed.runtimes;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error('Cannot locate @webkubor/agent-kit/registry/runtimes.json');
+}
+
+const AGENT_KIT_RUNTIMES = loadAgentKitRuntimes();
 
 export interface Runtime {
   name: string;
