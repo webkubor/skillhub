@@ -2,7 +2,7 @@
 
 在 Claude Code、Codex 等工具里装了很多 Agent Skills？SkillHub 把它们列在一张本地清单中，让你找到每项技能的来源、版本，以及最近有没有登记过使用结果。
 
-[官网](https://webkubor.github.io/skillhub/) · [安装与快速开始](#安装与快速开始) · [查看技能档案](#技能档案) · [CLI 命令](#命令) · [常见问题](#常见问答与故障排查)
+[官网](https://skillhub.webkubor.online/) · [安装与快速开始](#安装与快速开始) · [查看技能档案](#技能档案) · [CLI 命令](#命令) · [常见问题](#常见问答与故障排查)
 
 [![CI](https://github.com/webkubor/skillhub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/webkubor/skillhub/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/webkubor/skillhub?sort=semver)](https://github.com/webkubor/skillhub/releases)
@@ -24,7 +24,7 @@ npm run build:all
 skillhub serve --port 4319
 ```
 
-在浏览器打开 [本地控制台](http://127.0.0.1:4319)（更多说明见 [SkillHub 官网](https://webkubor.github.io/skillhub/)）。若终端找不到 `skillhub`，可在仓库目录运行 `node dist/cli.js serve --port 4319`。
+在浏览器打开 [本地控制台](http://127.0.0.1:4319)（更多说明见 [SkillHub 官网](https://skillhub.webkubor.online/)）。若终端找不到 `skillhub`，可在仓库目录运行 `node dist/cli.js serve --port 4319`。
 
 ## 技能档案
 
@@ -110,4 +110,4 @@ skillhub serve --port 4319
 - **多台电脑如何同步 `origins` / `scopes` 且不冲突？**
   执行 `skillhub sync init <你的私有 Git 远端>` 后日常运行 `skillhub sync`（`skillhub update` 会顺带执行）。`roots*.txt` 为本机目录布局不同步。
 - **发现问题或有功能建议？**
-  前往 [SkillHub 官网](https://webkubor.github.io/skillhub/) 点击「反馈」，或在 [GitHub Issues](https://github.com/webkubor/skillhub/issues) 提交工单。
+  前往 [SkillHub 官网](https://skillhub.webkubor.online/) 点击「反馈」，或在 [GitHub Issues](https://github.com/webkubor/skillhub/issues) 提交工单。

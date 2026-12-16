@@ -7,47 +7,4 @@
 <div class="steps"><section><b>01</b><p>运行 skillhub scan --json 生成本地扫描结果。</p></section><section><b>02</b><p>导入 JSON，筛选来源、范围或版本。</p></section><section><b>03</b><p>导出选中项，或打印包含同名冲突的全库报告。</p></section></div>
 <article><h2>收到的文件怎么用？</h2><p>付款确认后 1 个工作日内，我们会将包含示例数据的中文 HTML 文件或下载链接发至订单邮箱。请在电脑上保存文件，用最新版 Chrome、Safari 或 Edge 打开。可在离线环境使用。SkillHub 主程序继续按 MIT 许可证免费提供。</p><h2>可以退款吗？</h2><p>付款后 7 天内可凭订单号申请全额退款，无需说明理由。退款完成后请停用并删除文件和备份。详情见<a href="refund.html">退款政策</a>。</p></article></main>
 <footer><nav><a aria-current="page" href="pricing.html">定价</a><a href="terms.html">服务条款</a><a href="privacy.html">隐私政策</a><a href="refund.html">退款政策</a><a href="contact.html">联系我们</a></nav><span>客服　<a href="mailto:skillhub@museav.top?subject=SkillHub%20%E7%9B%98%E7%82%B9%E6%8A%A5%E5%91%8A%E5%B7%A5%E5%85%B7">skillhub@museav.top</a></span></footer>
-<script>
-(()=>{
-  const PAY_API='https://pay.museav.top';
-  const btn=document.getElementById('buy-btn');
-  const st=document.getElementById('buy-status');
-  const banner=document.getElementById('order-banner');
-  btn?.addEventListener('click',async()=>{
-    btn.disabled=true;btn.textContent='正在打开安全收银台…';st.textContent='';
-    try{
-      const ret=location.origin+location.pathname+'?paid=1&order={ORDER_NO}';
-      const res=await fetch(PAY_API+'/v1/public/checkout',{
-        method:'POST',headers:{'content-type':'application/json'},
-        body:JSON.stringify({app:'skillhub',sku:'inventory_report',currency:'USD',return_url:ret})
-      });
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok||!data.checkout_url)throw new Error(data.error||('HTTP '+res.status));
-      location.href=data.checkout_url;
-    }catch(e){
-      btn.disabled=false;btn.textContent='立即购买 · US$15 ↗';
-      st.textContent='收银台暂时未能打开，请稍后重试或发邮件至 skillhub@museav.top。';
-    }
-  });
-  const q=new URLSearchParams(location.search);
-  const orderNo=q.get('order');
-  if(q.get('paid')==='1'&&orderNo&&banner){
-    banner.hidden=false;
-    const check=async(retry)=>{
-      try{
-        const r=await fetch(PAY_API+'/v1/public/orders/'+encodeURIComponent(orderNo));
-        const d=await r.json().catch(()=>({}));
-        if(d.status==='paid'){
-          banner.textContent='✅ 付款已确认（订单号 '+orderNo+'）。我们将在 1 个工作日内把中文离线 HTML 文件发送至你的订单邮箱。';
-          return;
-        }
-        banner.textContent='订单 '+orderNo+' 已提交，当前状态：'+(d.status||'处理中')+'。若已完成付款，稍后刷新或凭订单号联系 skillhub@museav.top。';
-        if(retry)setTimeout(()=>check(false),3000);
-      }catch{
-        banner.textContent='订单 '+orderNo+' 已返回。若已完成付款，我们将在 1 个工作日内发送至你的订单邮箱；有问题可联系 skillhub@museav.top。';
-      }
-    };
-    check(true);
-  }
-})();
-</script></body></html>
+<script defer src="pricing.js"></script></body></html>
