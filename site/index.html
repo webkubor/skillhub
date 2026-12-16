@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>SkillHub — 所有 Agent Skills，一张本地清单</title>
-  <meta name="description" content="为 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity 打造的本地 Agent Skills 控制台：统一扫描来源、版本、调用频次、跨机配置同步与上架前安全门禁，正文留在原仓库，统计留在本机 SQLite。">
+  <title>SkillHub — 所有 Agent Skills，一张本地控制台</title>
+  <meta name="description" content="为 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity 打造的本地 Agent Skills 控制台：统一盘点来源、统计真实调用、跨机配置同步与上架前安全门禁，文件留在原仓库，统计留在本机 SQLite。">
   <meta name="keywords" content="SkillHub, Agent Skills, Claude Code Skills, Codex Skills, Hermes, AI Agent CLI, SKILL.md, 本地技能管理, Skill 审计, Skill 统计">
   <meta name="author" content="webkubor">
   <link rel="author" href="https://github.com/webkubor">
@@ -15,16 +15,16 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SkillHub">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="SkillHub — 所有 Agent Skills，一张本地清单">
-  <meta property="og:description" content="为 Claude Code、Codex、Hermes 等 Agent 打造的本地 Skill 管理中心：统一扫描来源、版本、调用频次、跨机同步与上架安全门禁。">
+  <meta property="og:title" content="SkillHub — 所有 Agent Skills，一张本地控制台">
+  <meta property="og:description" content="横跨 Claude Code、Codex、Hermes、DeepSeek 与 Antigravity 的本地 Skill 管理中心：来源归属、调用统计、跨机同步与上架安全门禁。">
   <meta property="og:url" content="https://skillhub.webkubor.online/">
   <meta property="og:image" content="https://skillhub.webkubor.online/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="SkillHub 本地 Agent Skills 控制台界面预览">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SkillHub — 所有 Agent Skills，一张本地清单">
-  <meta name="twitter:description" content="统一扫描 Claude Code、Codex、Hermes 等多 Agent 的本地 Skills 来源、版本、调用频次与上架安全门禁。">
+  <meta name="twitter:title" content="SkillHub — 所有 Agent Skills，一张本地控制台">
+  <meta name="twitter:description" content="统一管理 Claude Code、Codex、Hermes 等多 Agent 的本地 Skills：来源盘点、调用统计与上架安全门禁。">
   <meta name="twitter:image" content="https://skillhub.webkubor.online/assets/og-image.png">
   <meta name="twitter:image:alt" content="SkillHub 本地 Agent Skills 控制台界面预览">
   <script type="application/ld+json">
@@ -44,13 +44,6 @@
         "url": "https://skillhub.webkubor.online/",
         "image": "https://skillhub.webkubor.online/assets/og-image.png",
         "screenshot": "https://skillhub.webkubor.online/assets/console.png",
-        "featureList": [
-          "Scan Agent Skills across Claude Code, Codex, Hermes, DeepSeek (dsh), and Antigravity",
-          "Pre-publish security and visibility audit gate (doctor and audit)",
-          "Repository relation mapping and multi-repo progress tracking",
-          "Local SQLite read and execution outcome telemetry",
-          "Multi-machine personal origin and scope Git sync"
-        ],
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -61,51 +54,6 @@
           "name": "webkubor",
           "url": "https://github.com/webkubor"
         }
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "SkillHub 会把我的 Skill 文件挪走吗？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "不会。Skill 正文始终留在你的原仓库或 Agent 目录中，SkillHub 只读取元信息并把调用记录写进本机 SQLite。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "和直接用文件系统搜索有什么区别？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "文件系统看不到同一个 Skill 在 Claude Code、Codex、Hermes 里谁是主本、谁版本落后，也看不到哪些 Skill 经常失败或含有泄露风险。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "支持哪些 AI Coding Agent？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "支持扫描、软链分发与读取回执采集 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity，也支持通过 roots.txt 添加任意自定义目录。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "多台电脑之间如何同步我的 Skill 分类与归属配置？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "运行 skillhub sync init 关联你自己的私有 Git 仓库，即可按条目安全合并 origins、scopes 与排除名单；本机目录布局 roots*.txt 不同步，避免路径冲突。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "支持 macOS 桌面常驻吗？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "支持。仓库 mac/ 目录提供原生 Swift 菜单栏托盘壳 SkillHub.app，启动自动拉起本地服务，退出即清理。"
-            }
-          }
-        ]
       }
     ]
   }
@@ -123,10 +71,9 @@
       <span>SkillHub</span>
     </a>
     <nav class="nav" aria-label="主导航">
-      <a href="#tour">功能演示</a>
-      <a href="#cli">命令矩阵</a>
-      <a href="#install">快速安装</a>
-      <a href="#faq">问答</a>
+      <a href="#features">核心能力</a>
+      <a href="#compare">前后对比</a>
+      <a href="#start">快速开始</a>
       <a href="pricing.html" data-track="nav_pricing">盘点报告 · $15</a>
       <button type="button" class="nav-btn" data-open-feedback>反馈</button>
       <a class="gh-link" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="nav_github">GitHub</a>
@@ -135,16 +82,16 @@
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">AGENT SKILLS LOCAL CONSOLE · v1.3</p>
-      <h1>所有 Agent Skills，<br>一张本地清单。</h1>
+      <p class="eyebrow">LOCAL-FIRST AGENT SKILLS CONSOLE · MIT OPEN SOURCE</p>
+      <h1>所有 Agent Skills，<br>一张本地控制台。</h1>
       <p class="lead">
-        在 Claude Code、Codex、DeepSeek (dsh)、Hermes 或 Antigravity 里装了几十个技能？<br>
-        SkillHub 把来源、版本、调用频次、跨机同步和发布风险摆在一张本地看板里，正文留在原仓库，记录留在本机 SQLite。
+        横跨 Claude Code、Codex、DeepSeek (dsh)、Hermes 与 Antigravity，自动盘点技能来源、统计真实调用与成功率、拦截上架风险。<br>
+        技能文件留在原仓库，统计只存在你自己的本机 SQLite。
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="#install" data-track="hero_install">从源码安装</a>
-        <a class="btn ghost" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="hero_github">查看源码</a>
-        <a class="btn ghost" href="skillhub://open" data-track="hero_open_app">已安装？打开 SkillHub</a>
+        <a class="btn primary" href="#start" data-track="hero_install">立即安装 · 免费开源</a>
+        <a class="btn ghost" href="pricing.html" data-track="hero_pricing">离线盘点报告 · US$15</a>
+        <a class="btn ghost" href="skillhub://open" data-track="hero_open_app">已安装？打开 App</a>
       </div>
       <div class="stage-card">
         <div class="stage-tabs" role="tablist" aria-label="SkillHub 视图切换">
@@ -158,77 +105,84 @@
       </div>
     </section>
 
-    <section id="tour" class="pillars">
+    <section id="features" class="pillars">
       <article class="pillar">
-        <span class="num">01</span>
-        <h2>查来源</h2>
-        <p>自动扫描本机与多 Agent 目录，按 <code>git remote</code> 和 frontmatter 归属自有开源、自有私有与第三方技能，不再维护错副本。</p>
+        <span class="num">01 / 来源归属</span>
+        <h2>5 家 Agent 一盘清</h2>
+        <p>自动识别本机所有技能目录，按仓库来源区分自有开源、自有私有与第三方技能，不再改错副本。</p>
       </article>
       <article class="pillar">
-        <span class="num">02</span>
-        <h2>查使用</h2>
-        <p>自动采集多 Agent 真实读取回执，配合 <code>skillhub run</code> / <code>use</code> 登记任务结果，按技能、Agent 与时间窗口聚合成功率。</p>
+        <span class="num">02 / 调用实况</span>
+        <h2>谁真在用、谁总失败</h2>
+        <p>采集多 Agent 真实读取与执行回执，按技能、Agent 与时间窗口统计频次和成功率，淘汰僵尸技能。</p>
       </article>
       <article class="pillar">
-        <span class="num">03</span>
-        <h2>守门禁</h2>
-        <p>内置 <code>doctor</code>、<code>audit</code> 与 <code>sync</code>：上线前自动拦截坏 frontmatter、明文密钥、<code>publish: never</code> 与闭源仓误发风险。</p>
+        <span class="num">03 / 安全与同步</span>
+        <h2>上架前先过门禁</h2>
+        <p>自动拦截坏格式、明文密钥与闭源误发风险，并通过个人私有 Git 仓在多台 Mac 间安全同步配置。</p>
       </article>
     </section>
 
-    <section id="cli" class="cli-section">
+    <section id="compare" class="compare-section">
       <div class="section-head">
-        <h2>命令即工作流</h2>
-        <p>所有分析与门禁均可直接输出 <code>--json</code>，供 Agent 或 CI 脚本消费。</p>
+        <h2>为什么不直接翻文件夹？</h2>
+        <p>技能一多，靠文件夹和 grep 管不住版本漂移与误发风险。</p>
       </div>
-      <div class="cli-grid">
-        <div class="cli-row"><code>skillhub scan --json</code><span>扫描全量 Skill 清单、分类与来源目录</span></div>
-        <div class="cli-row"><code>skillhub doctor</code><span>检查损坏的 frontmatter 与缺失版本号</span></div>
-        <div class="cli-row"><code>skillhub audit --json</code><span>上架前安全与口径冲突门禁，阻断返回非零退出码</span></div>
-        <div class="cli-row"><code>skillhub progress</code><span>查看所有 Skill 仓库版本、Tag、上游同步与契约欠账</span></div>
-        <div class="cli-row"><code>skillhub sync</code><span>通过个人私有 Git 仓跨机按条目安全同步分类与归属配置</span></div>
-        <div class="cli-row"><code>skillhub serve --port 4319</code><span>启动本地 Web 看板（配套 macOS 原生托盘壳）</span></div>
-      </div>
-    </section>
-
-    <section id="install" class="install-section">
-      <div class="section-head">
-        <h2>30 秒跑起本地看板</h2>
-        <p>需要 Git 与 Node.js 24（最低 22.13.0，使用内置 SQLite，无需额外数据库服务）。</p>
-      </div>
-      <div class="code-box">
-        <button id="copy-install" class="copy-btn" type="button">复制命令</button>
-        <pre><code id="install-cmd">git clone https://github.com/webkubor/skillhub.git
-cd skillhub
-npm ci &amp;&amp; npm --prefix web ci
-npm run build:all
-./install.sh
-skillhub serve --port 4319</code></pre>
+      <div class="compare-grid">
+        <div class="compare-card muted-card">
+          <span class="compare-tag">之前 · 散落各处</span>
+          <ul>
+            <li>同一个 Skill 在 Claude Code、Codex、Hermes 各留一份，不知道谁是最新版</li>
+            <li>装了几十个技能，分不清哪些真被调用、哪些一直在报错</li>
+            <li>开源发版前靠肉眼检查，容易把私有配置或密钥带出去</li>
+          </ul>
+        </div>
+        <div class="compare-card accent-card">
+          <span class="compare-tag">接入 SkillHub 后</span>
+          <ul>
+            <li>一张本地看板看全来源、主本指向与跨机同步状态</li>
+            <li>真实调用频次与成功率自动落入本机 SQLite，零云端上传</li>
+            <li>macOS 菜单栏托盘常驻 + 独立离线盘点报告，团队交付省时省力</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section id="faq" class="faq-section">
-      <h2>常见问答</h2>
-      <details open>
-        <summary>SkillHub 会把我的 Skill 文件挪走吗？</summary>
-        <p>不会。Skill 正文始终留在你的原仓库或 Agent 目录中，SkillHub 只读取元信息并把调用记录写进本机 SQLite。</p>
-      </details>
-      <details>
-        <summary>和直接用文件系统搜索有什么区别？</summary>
-        <p>文件系统看不到同一个 Skill 在 Claude Code、Codex、Hermes 里谁是主本、谁版本落后，也看不到哪些 Skill 经常失败或含有泄露风险。</p>
-      </details>
-      <details>
-        <summary>支持哪些 AI Coding Agent？</summary>
-        <p>支持扫描、软链分发与读取回执采集 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity，也支持通过 <code>~/.config/skillhub/roots.txt</code> 添加任意自定义目录。</p>
-      </details>
-      <details>
-        <summary>多台电脑之间如何同步我的 Skill 分类与归属配置？</summary>
-        <p>运行 <code>skillhub sync init &lt;私有远端&gt;</code> 关联你的私有 Git 仓库，即可按条目安全合并 origins、scopes 与排除名单；本机目录布局 <code>roots*.txt</code> 不同步，避免路径冲突。</p>
-      </details>
-      <details>
-        <summary>支持 macOS 桌面常驻吗？</summary>
-        <p>支持。仓库 <code>mac/</code> 目录提供原生 Swift 菜单栏托盘壳 <code>SkillHub.app</code>，启动自动拉起本地服务，退出即清理。</p>
-      </details>
+    <section id="start" class="start-section">
+      <div class="start-grid">
+        <div class="start-card">
+          <span class="num">OPEN SOURCE · MIT</span>
+          <h2>本地控制台与 macOS 托盘壳</h2>
+          <p>源码完全开源，包含本地 Web 看板、macOS 原生菜单栏托盘应用与命令行工具，个人与团队均可免费自部署使用。</p>
+          <div class="code-box compact">
+            <button id="copy-install" class="copy-btn" type="button">复制命令</button>
+            <pre><code id="install-cmd">git clone https://github.com/webkubor/skillhub.git &amp;&amp; cd skillhub &amp;&amp; npm ci &amp;&amp; npm --prefix web ci &amp;&amp; npm run build:all &amp;&amp; ./install.sh</code></pre>
+          </div>
+          <details class="tech-fold">
+            <summary>查看常用 CLI 命令与源码运行方式</summary>
+            <div class="cli-grid">
+              <div class="cli-row"><code>skillhub serve --port 4319</code><span>启动本地 Web 看板（配套 macOS 托盘壳）</span></div>
+              <div class="cli-row"><code>skillhub scan --json</code><span>扫描全量 Skill 清单、分类与来源目录</span></div>
+              <div class="cli-row"><code>skillhub doctor</code><span>检查损坏的 frontmatter 与缺失版本号</span></div>
+              <div class="cli-row"><code>skillhub audit --json</code><span>上架前安全与口径冲突门禁</span></div>
+              <div class="cli-row"><code>skillhub progress</code><span>查看仓库版本、Tag 与上游同步进度</span></div>
+              <div class="cli-row"><code>skillhub sync</code><span>通过私有 Git 仓跨机安全同步配置</span></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="start-card highlight-card">
+          <span class="num">OFFLINE REPORT · US$15</span>
+          <h2>SkillHub 离线盘点报告工具</h2>
+          <p>适合需要向团队或客户交付盘点结果的场景：直接导入扫描 JSON，按来源、范围与版本筛选，核对同名冲突并导出 CSV 或打印全库报告。</p>
+          <ul class="mini-list">
+            <li>单文件 HTML 离线运行，不连网、不传数据</li>
+            <li>支持 Waffo 收银台直付，US$15 一次买断，7 天无理由退款</li>
+            <li>SkillHub 主程序继续按 MIT 许可证免费提供</li>
+          </ul>
+          <a class="btn primary" href="pricing.html" data-track="start_pricing">查看定价与购买 · US$15 ↗</a>
+        </div>
+      </div>
     </section>
   </main>
 
