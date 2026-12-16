@@ -5,7 +5,7 @@ Contact: skillhub@museav.top
 
 /* SITE */
 Name: SkillHub
-URL: https://webkubor.github.io/skillhub/
+URL: https://skillhub.webkubor.online/
 Repository: https://github.com/webkubor/skillhub
 Last update: 2026-12-15
 Standards: HTML5, CSS3, ES Modules, Schema.org JSON-LD, llms.txt

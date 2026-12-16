@@ -2,7 +2,7 @@
 
 > Local-first Agent Skills registry, usage telemetry, distribution manager, and pre-publish audit console for Claude Code, Codex, DeepSeek (dsh), Hermes, and Antigravity.
 
-- Website: https://webkubor.github.io/skillhub/
+- Website: https://skillhub.webkubor.online/
 - Repository: https://github.com/webkubor/skillhub
 - Version: 1.3.0
 - License: MIT
@@ -18,7 +18,7 @@
 - [docs/adr-001-tech-stack.md](docs/adr-001-tech-stack.md): Architectural decision record for local SQLite + standalone CLI.
 - `src/`: TypeScript CLI, scanner, SQLite telemetry store, contract validator, Hono API server, and multi-machine Git sync.
 - `web/`: Local Next.js console UI bundled for `skillhub serve --port 4319`.
-- `site/`: Public GitHub Pages landing site (`https://webkubor.github.io/skillhub/`), SEO/GEO assets, and unified telemetry/feedback widget.
+- `site/`: Public GitHub Pages landing site (`https://skillhub.webkubor.online/`), SEO/GEO assets, and unified telemetry/feedback widget.
 - `mac/`: Native Swift macOS menu bar wrapper (`SkillHub.app`).
 - `test/`: Automated Node test suite (`npm test`).
 

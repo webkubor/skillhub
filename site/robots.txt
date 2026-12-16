@@ -1,5 +1,5 @@
 # SkillHub — AI & Search Engine Crawlers Policy
-# LLM documentation: https://webkubor.github.io/skillhub/llms.txt
+# LLM documentation: https://skillhub.webkubor.online/llms.txt
 
 User-agent: *
 Allow: /
@@ -34,4 +34,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://webkubor.github.io/skillhub/sitemap.xml
+Sitemap: https://skillhub.webkubor.online/sitemap.xml

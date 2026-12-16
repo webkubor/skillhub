@@ -3,10 +3,10 @@
 > Local-first Agent Skills registry, usage telemetry, distribution manager, and pre-publish audit console for Claude Code, Codex, DeepSeek (dsh), Hermes, and Antigravity.
 > 面向 Claude Code、Codex、DeepSeek (dsh)、Hermes 与 Antigravity 的本地 Agent Skills 管理中心：统一扫描来源、版本、调用频次、跨机配置同步与上架前安全门禁。
 
-- Website: https://webkubor.github.io/skillhub/
+- Website: https://skillhub.webkubor.online/
 - Repository: https://github.com/webkubor/skillhub
 - Version: 1.3.0
-- License: MIT (offline report tool available at https://webkubor.github.io/skillhub/pricing.html)
+- License: MIT (offline report tool available at https://skillhub.webkubor.online/pricing.html)
 - Author: webkubor (https://github.com/webkubor)
 - Contact: skillhub@museav.top
 - Requirements: Git + Node.js >= 22.13.0 (recommended 24.x, uses built-in `node:sqlite`, zero external DB)
@@ -37,9 +37,9 @@ skillhub serve --port 4319
 ```
 
 ## Key Links & Pages
-- Official Website: https://webkubor.github.io/skillhub/
-- Offline Inventory Report Tool (Pricing): https://webkubor.github.io/skillhub/pricing.html
-- Contact & Support: https://webkubor.github.io/skillhub/contact.html
+- Official Website: https://skillhub.webkubor.online/
+- Offline Inventory Report Tool (Pricing): https://skillhub.webkubor.online/pricing.html
+- Contact & Support: https://skillhub.webkubor.online/contact.html
 - README: https://github.com/webkubor/skillhub/blob/main/README.md
 - Agent Skill Spec (`SKILL.md`): https://github.com/webkubor/skillhub/blob/main/SKILL.md
 - Changelog: https://github.com/webkubor/skillhub/blob/main/CHANGELOG.md
