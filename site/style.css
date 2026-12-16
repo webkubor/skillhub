@@ -42,7 +42,7 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 14px clamp(20px, 5vw, 56px);
-  background: rgba(10, 10, 12, 0.8);
+  background: rgba(11, 13, 19, 0.82);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -75,7 +75,7 @@ main {
 }
 
 .hero {
-  padding: clamp(56px, 9vw, 104px) 0 56px;
+  padding: clamp(40px, 6vw, 72px) 0 40px;
   text-align: center;
 }
 .eyebrow {
@@ -87,22 +87,29 @@ main {
 }
 .hero h1 {
   margin: 0 auto 18px;
-  font-size: clamp(36px, 6vw, 62px);
-  line-height: 1.08;
+  font-size: clamp(36px, 5.5vw, 58px);
+  line-height: 1.1;
   letter-spacing: -0.03em;
   max-width: 16ch;
 }
+.hero-accent {
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .lead {
-  margin: 0 auto 28px;
-  max-width: 620px;
-  font-size: 17px;
+  margin: 0 auto 26px;
+  max-width: 640px;
+  font-size: 16px;
   color: var(--muted);
 }
 .cta-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-bottom: 44px;
+  margin-bottom: 36px;
 }
 .btn {
   display: inline-flex;
@@ -121,10 +128,29 @@ main {
 
 .stage-card {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(159, 202, 238, 0.2);
   border-radius: 18px;
-  padding: 14px;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+  padding: 12px 14px 14px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55), 0 0 80px -24px rgba(123, 179, 226, 0.22);
+}
+.stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.win-dots {
+  display: inline-flex;
+  gap: 6px;
+  padding-left: 4px;
+}
+.win-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(154, 166, 190, 0.28);
 }
 .stage-tabs {
   display: inline-flex;
@@ -132,7 +158,15 @@ main {
   padding: 4px;
   border-radius: 999px;
   background: var(--surface-2);
-  margin-bottom: 14px;
+}
+.stage-addr {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
 }
 .tab {
   border: 0;
@@ -154,6 +188,7 @@ main {
 }
 .shot-frame img {
   width: 100%;
+  height: auto;
   display: block;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -162,6 +197,28 @@ main {
   margin-top: 12px;
   font-size: 13px;
   color: var(--muted);
+}
+.agents-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.agents-label {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--muted);
+  margin-right: 4px;
+}
+.agent-pill {
+  font-size: 13px;
+  color: var(--fg);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .pillars {
@@ -175,6 +232,11 @@ main {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 24px;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.pillar:hover {
+  border-color: rgba(159, 202, 238, 0.32);
+  transform: translateY(-2px);
 }
 .pillar .num {
   font-family: var(--mono);

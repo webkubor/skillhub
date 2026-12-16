@@ -83,10 +83,9 @@
   <main id="top">
     <section class="hero">
       <p class="eyebrow">LOCAL-FIRST AGENT SKILLS CONSOLE · MIT OPEN SOURCE</p>
-      <h1>所有 Agent Skills，<br>一张本地控制台。</h1>
+      <h1>所有 Agent Skills，<br><span class="hero-accent">一张本地控制台。</span></h1>
       <p class="lead">
-        横跨 Claude Code、Codex、DeepSeek (dsh)、Hermes 与 Antigravity，自动盘点技能来源、统计真实调用与成功率、拦截上架风险。<br>
-        技能文件留在原仓库，统计只存在你自己的本机 SQLite。
+        横跨 Claude Code、Codex、DeepSeek (dsh)、Hermes 与 Antigravity，自动盘点技能来源、统计真实调用与成功率、拦截上架风险。技能文件留在原仓库，统计只存在你自己的本机 SQLite。
       </p>
       <div class="cta-row">
         <a class="btn primary" href="#start" data-track="hero_install">立即安装 · 免费开源</a>
@@ -94,14 +93,26 @@
         <a class="btn ghost" href="skillhub://open" data-track="hero_open_app">已安装？打开 App</a>
       </div>
       <div class="stage-card">
-        <div class="stage-tabs" role="tablist" aria-label="SkillHub 视图切换">
-          <button class="tab is-active" role="tab" aria-selected="true" data-shot="console">全局调用看板</button>
-          <button class="tab" role="tab" aria-selected="false" data-shot="detail">技能档案与诊断</button>
+        <div class="stage-bar">
+          <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="stage-tabs" role="tablist" aria-label="SkillHub 视图切换">
+            <button class="tab is-active" role="tab" aria-selected="true" data-shot="console">全局调用看板</button>
+            <button class="tab" role="tab" aria-selected="false" data-shot="detail">技能档案与诊断</button>
+          </div>
+          <span class="stage-addr">localhost:4319</span>
         </div>
         <figure class="shot-frame">
           <img id="shot-img" src="assets/console.png" alt="SkillHub 调用统计看板" width="2160" height="1410">
           <figcaption id="shot-cap">统一汇总每个 Skill 的来源目录、近期调用频次、成功率与 Agent 分布。</figcaption>
         </figure>
+      </div>
+      <div class="agents-strip" aria-label="支持的 AI Agent">
+        <span class="agents-label">已兼容</span>
+        <span class="agent-pill">Claude Code</span>
+        <span class="agent-pill">Codex</span>
+        <span class="agent-pill">DeepSeek (dsh)</span>
+        <span class="agent-pill">Hermes</span>
+        <span class="agent-pill">Antigravity</span>
       </div>
     </section>
 
