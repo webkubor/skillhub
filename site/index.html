@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="dark">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>SkillHub — 所有 Agent Skills，一张本地控制台</title>
   <meta name="description" content="为 Claude Code、Codex、Hermes、DeepSeek (dsh) 与 Antigravity 打造的本地 Agent Skills 控制台：统一盘点来源、统计真实调用、跨机配置同步与上架前安全门禁，文件留在原仓库，统计留在本机 SQLite。">
@@ -43,7 +43,6 @@
         "codeRepository": "https://github.com/webkubor/skillhub",
         "url": "https://skillhub.webkubor.online/",
         "image": "https://skillhub.webkubor.online/assets/og-image.png",
-        "screenshot": "https://skillhub.webkubor.online/assets/console.png",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -65,95 +64,121 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="topbar">
+  <div class="floating-corner">
     <a class="brand" href="#top">
       <img src="assets/logo-dark.svg" alt="SkillHub" width="24" height="24">
       <span>SkillHub</span>
     </a>
-    <nav class="nav" aria-label="主导航">
-      <a href="#features">核心能力</a>
-      <a href="#compare">前后对比</a>
-      <a href="#start">快速开始</a>
-      <a href="pricing.html" data-track="nav_pricing">盘点报告 · $15</a>
-      <button type="button" class="nav-btn" data-open-feedback>反馈</button>
-      <a class="gh-link" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="nav_github">GitHub</a>
-    </nav>
-  </header>
+    <a class="gh-link" href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="nav_github">GitHub</a>
+  </div>
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">LOCAL-FIRST AGENT SKILLS CONSOLE · MIT OPEN SOURCE</p>
       <h1>所有 Agent Skills，<br><span class="hero-accent">一张本地控制台。</span></h1>
-      <p class="lead">
-        横跨 Claude Code、Codex、DeepSeek (dsh)、Hermes 与 Antigravity，自动盘点技能来源、统计真实调用与成功率、拦截上架风险。技能文件留在原仓库，统计只存在你自己的本机 SQLite。
-      </p>
+      <p class="lead">5 家 Agent 技能来源、调用实况与安全门禁，只存在你自己的本机 SQLite。</p>
       <div class="cta-row">
-        <a class="btn primary" href="#start" data-track="hero_install">立即安装 · 免费开源</a>
-        <a class="btn ghost" href="pricing.html" data-track="hero_pricing">离线盘点报告 · US$15</a>
-        <a class="btn ghost" href="skillhub://open" data-track="hero_open_app">已安装？打开 App</a>
+        <a class="btn primary" href="#start" data-track="hero_install">立即安装</a>
       </div>
-      <div class="stage-card">
-        <div class="stage-bar">
+
+      <div class="workbench" aria-label="SkillHub 交互式控制台预览">
+        <div class="wb-titlebar">
           <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="stage-tabs" role="tablist" aria-label="SkillHub 视图切换">
-            <button class="tab is-active" role="tab" aria-selected="true" data-shot="console">全局调用看板</button>
-            <button class="tab" role="tab" aria-selected="false" data-shot="detail">技能档案与诊断</button>
+          <div class="wb-tabs" role="tablist" aria-label="控制台视图切换">
+            <button type="button" class="wb-tab is-active" role="tab" aria-selected="true" data-view="stats">调用统计</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-view="inventory">全部 Skills</button>
+            <button type="button" class="wb-tab" role="tab" aria-selected="false" data-view="audit">安全门禁</button>
           </div>
-          <span class="stage-addr">localhost:4319</span>
+          <span class="wb-addr">127.0.0.1:4319</span>
         </div>
-        <figure class="shot-frame">
-          <img id="shot-img" src="assets/console.png" alt="SkillHub 调用统计看板" width="2160" height="1410">
-          <figcaption id="shot-cap">统一汇总每个 Skill 的来源目录、近期调用频次、成功率与 Agent 分布。</figcaption>
-        </figure>
-      </div>
-      <div class="agents-strip" aria-label="支持的 AI Agent">
-        <span class="agents-label">已兼容</span>
-        <span class="agent-pill">Claude Code</span>
-        <span class="agent-pill">Codex</span>
-        <span class="agent-pill">DeepSeek (dsh)</span>
-        <span class="agent-pill">Hermes</span>
-        <span class="agent-pill">Antigravity</span>
+
+        <div class="wb-body">
+          <aside class="wb-sidebar" aria-label="控制台侧栏">
+            <div class="wb-brand-row">
+              <img src="assets/logo-dark.svg" alt="" width="18" height="18">
+              <span>SkillHub</span>
+            </div>
+            <div class="wb-nav" role="tablist" aria-label="侧栏切换">
+              <button type="button" class="wb-nav-item is-active" data-view="stats">
+                <span>调用统计</span>
+                <span class="wb-count">2,840</span>
+              </button>
+              <button type="button" class="wb-nav-item" data-view="inventory">
+                <span>全部 Skills</span>
+                <span class="wb-count">128</span>
+              </button>
+              <button type="button" class="wb-nav-item" data-view="audit">
+                <span>安全与诊断</span>
+                <span class="wb-count">2 提醒</span>
+              </button>
+            </div>
+            <div class="wb-agents-summary">
+              <div class="wb-summary-title">已接入 Agent</div>
+              <div class="wb-agent-line"><span>Claude Code</span><span>1,120</span></div>
+              <div class="wb-agent-line"><span>Codex</span><span>840</span></div>
+              <div class="wb-agent-line"><span>Antigravity</span><span>560</span></div>
+              <div class="wb-agent-line"><span>Hermes / dsh</span><span>320</span></div>
+            </div>
+          </aside>
+
+          <section class="wb-main" id="wb-main" aria-live="polite"></section>
+        </div>
       </div>
     </section>
 
-    <section id="features" class="pillars">
-      <article class="pillar">
-        <span class="num">01 / 来源归属</span>
-        <h2>5 家 Agent 一盘清</h2>
-        <p>自动识别本机所有技能目录，按仓库来源区分自有开源、自有私有与第三方技能，不再改错副本。</p>
-      </article>
-      <article class="pillar">
-        <span class="num">02 / 调用实况</span>
-        <h2>谁真在用、谁总失败</h2>
-        <p>采集多 Agent 真实读取与执行回执，按技能、Agent 与时间窗口统计频次和成功率，淘汰僵尸技能。</p>
-      </article>
-      <article class="pillar">
-        <span class="num">03 / 安全与同步</span>
-        <h2>上架前先过门禁</h2>
-        <p>自动拦截坏格式、明文密钥与闭源误发风险，并通过个人私有 Git 仓在多台 Mac 间安全同步配置。</p>
-      </article>
+    <section id="workflow" class="workflow-section">
+      <div class="workflow-split">
+        <div class="workflow-copy">
+          <h2>命令行与控制台同源</h2>
+          <p>
+            文件留在原 Git 仓库，SkillHub 只做只读盘点、本地 SQLite 遥测与上架前安全门禁。点击右侧命令，实时查看真实执行输出。
+          </p>
+          <div class="cli-switch" role="tablist" aria-label="CLI 命令示例">
+            <button type="button" class="cli-tab is-active" role="tab" aria-selected="true" data-cli="scan">
+              <code>skillhub scan --json</code>
+              <span>盘点 5 家 Agent 来源与软链指向</span>
+            </button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="doctor">
+              <code>skillhub doctor</code>
+              <span>检查损坏 frontmatter 与版本缺失</span>
+            </button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="audit">
+              <code>skillhub audit --json</code>
+              <span>拦截明文密钥与私有口径外泄</span>
+            </button>
+            <button type="button" class="cli-tab" role="tab" aria-selected="false" data-cli="sync">
+              <code>skillhub sync</code>
+              <span>经个人私有 Git 仓跨机同步配置</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="terminal-panel" aria-live="polite">
+          <div class="terminal-head">
+            <span id="cli-title">$ skillhub scan --json</span>
+            <span class="terminal-meta">local · zero cloud</span>
+          </div>
+          <pre id="cli-output"></pre>
+        </div>
+      </div>
     </section>
 
     <section id="compare" class="compare-section">
-      <div class="section-head">
-        <h2>为什么不直接翻文件夹？</h2>
-        <p>技能一多，靠文件夹和 grep 管不住版本漂移与误发风险。</p>
-      </div>
-      <div class="compare-grid">
-        <div class="compare-card muted-card">
-          <span class="compare-tag">之前 · 散落各处</span>
+      <h2>为什么不再靠文件夹和 grep</h2>
+      <div class="compare-table">
+        <div class="compare-col">
+          <h3>散落各目录的旧做法</h3>
           <ul>
-            <li>同一个 Skill 在 Claude Code、Codex、Hermes 各留一份，不知道谁是最新版</li>
-            <li>装了几十个技能，分不清哪些真被调用、哪些一直在报错</li>
-            <li>开源发版前靠肉眼检查，容易把私有配置或密钥带出去</li>
+            <li>同一个 Skill 在 Claude Code、Codex、Hermes 各有一份副本，改完一处另外两处继续跑旧逻辑。</li>
+            <li>装了几十个技能却不知道哪些天天被调用、哪些一直在报错吃 token。</li>
+            <li>开源发版前全靠肉眼 grep，私有接口域名或内部规则一不留神就带进公开仓库。</li>
           </ul>
         </div>
-        <div class="compare-card accent-card">
-          <span class="compare-tag">接入 SkillHub 后</span>
+        <div class="compare-col is-accent">
+          <h3>接入 SkillHub 后</h3>
           <ul>
-            <li>一张本地看板看全来源、主本指向与跨机同步状态</li>
-            <li>真实调用频次与成功率自动落入本机 SQLite，零云端上传</li>
-            <li>macOS 菜单栏托盘常驻 + 独立离线盘点报告，团队交付省时省力</li>
+            <li>一张本地控制台看全主本仓库、软链归属、跨机同步状态与版本 Tag 进度。</li>
+            <li>真实读取与执行回执自动落入本机 SQLite，按技能、Agent 与时间窗呈现成功率。</li>
+            <li>一条 `skillhub audit` 在发布前拦下坏格式、明文密钥和闭源口径冲突。</li>
           </ul>
         </div>
       </div>
@@ -161,37 +186,26 @@
 
     <section id="start" class="start-section">
       <div class="start-grid">
-        <div class="start-card">
-          <span class="num">OPEN SOURCE · MIT</span>
-          <h2>本地控制台与 macOS 托盘壳</h2>
-          <p>源码完全开源，包含本地 Web 看板、macOS 原生菜单栏托盘应用与命令行工具，个人与团队均可免费自部署使用。</p>
-          <div class="code-box compact">
+        <div class="start-block">
+          <h2>开源本地控制台与托盘应用</h2>
+          <p>包含本地 Web 控制台、macOS 菜单栏托盘壳与 CLI，按 MIT 协议免费使用与自部署。</p>
+          <div class="code-box">
             <button id="copy-install" class="copy-btn" type="button">复制命令</button>
             <pre><code id="install-cmd">git clone https://github.com/webkubor/skillhub.git &amp;&amp; cd skillhub &amp;&amp; npm ci &amp;&amp; npm --prefix web ci &amp;&amp; npm run build:all &amp;&amp; ./install.sh</code></pre>
           </div>
-          <details class="tech-fold">
-            <summary>查看常用 CLI 命令与源码运行方式</summary>
-            <div class="cli-grid">
-              <div class="cli-row"><code>skillhub serve --port 4319</code><span>启动本地 Web 看板（配套 macOS 托盘壳）</span></div>
-              <div class="cli-row"><code>skillhub scan --json</code><span>扫描全量 Skill 清单、分类与来源目录</span></div>
-              <div class="cli-row"><code>skillhub doctor</code><span>检查损坏的 frontmatter 与缺失版本号</span></div>
-              <div class="cli-row"><code>skillhub audit --json</code><span>上架前安全与口径冲突门禁</span></div>
-              <div class="cli-row"><code>skillhub progress</code><span>查看仓库版本、Tag 与上游同步进度</span></div>
-              <div class="cli-row"><code>skillhub sync</code><span>通过私有 Git 仓跨机安全同步配置</span></div>
-            </div>
-          </details>
+          <div class="start-links">
+            <a class="text-link" href="skillhub://open" data-track="start_open_app">已安装？直接打开本地控制台 ↗</a>
+          </div>
         </div>
 
-        <div class="start-card highlight-card">
-          <span class="num">OFFLINE REPORT · US$15</span>
-          <h2>SkillHub 离线盘点报告工具</h2>
-          <p>适合需要向团队或客户交付盘点结果的场景：直接导入扫描 JSON，按来源、范围与版本筛选，核对同名冲突并导出 CSV 或打印全库报告。</p>
-          <ul class="mini-list">
-            <li>单文件 HTML 离线运行，不连网、不传数据</li>
-            <li>支持 Waffo 收银台直付，US$15 一次买断，7 天无理由退款</li>
-            <li>SkillHub 主程序继续按 MIT 许可证免费提供</li>
+        <div class="start-block is-report">
+          <h2>离线盘点报告工具（US$15）</h2>
+          <p>适合向团队或客户交付 Skill 盘点结论：导入扫描 JSON，按来源与状态筛选冲突并导出 CSV 或打印全库报告。</p>
+          <ul class="clean-list">
+            <li>单文件 HTML 离线运行，不连网、不传任何私有仓库数据</li>
+            <li>支持 Waffo 收银台直付，US$15 买断并支持 7 天无理由退款</li>
           </ul>
-          <a class="btn primary" href="pricing.html" data-track="start_pricing">查看定价与购买 · US$15 ↗</a>
+          <a class="btn primary" href="pricing.html" data-track="start_pricing">查看定价与购买 · US$15</a>
         </div>
       </div>
     </section>
@@ -199,9 +213,13 @@
 
   <footer class="footer">
     <span>SkillHub v1.3.0 · MIT License</span>
-    <div class="footer-links" style="flex-wrap:wrap">
-      <button type="button" class="footer-btn" data-open-feedback>问题反馈</button> ·
-      <a href="pricing.html">定价</a> · <a href="terms.html">服务条款</a> · <a href="privacy.html">隐私政策</a> · <a href="refund.html">退款政策</a> · <a href="contact.html">联系我们</a>
+    <div class="footer-links">
+      <button type="button" class="footer-btn" data-open-feedback>问题反馈</button>
+      <a href="pricing.html">定价</a>
+      <a href="terms.html">服务条款</a>
+      <a href="privacy.html">隐私政策</a>
+      <a href="refund.html">退款政策</a>
+      <a href="contact.html">联系我们</a>
       <a href="llms.txt">llms.txt</a>
       <a href="https://github.com/webkubor/skillhub" target="_blank" rel="noopener" data-track="footer_github">GitHub</a>
     </div>
