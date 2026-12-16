@@ -1,19 +1,25 @@
 :root {
-  --bg: #0a0a0c;
-  --surface: #131317;
-  --surface-2: #1a1a20;
-  --line: rgba(255, 255, 255, 0.1);
-  --fg: #f5f5f7;
-  --muted: #9a9aa6;
-  --accent: #ffffff;
+  --bg: #0b0d13;
+  --surface: #121622;
+  --surface-2: #191f2f;
+  --line: rgba(159, 202, 238, 0.14);
+  --fg: #f3f6fc;
+  --muted: #9aa6be;
+  --accent: #7bb3e2;
+  --accent-soft: #9fcaee;
+  --accent-lav: #afa0de;
+  --accent-grad: linear-gradient(135deg, #9fcaee 0%, #afa0de 100%);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(123, 179, 226, 0.14), rgba(175, 160, 222, 0.06) 45%, transparent 72%);
+  background-repeat: no-repeat;
   color: var(--fg);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
   line-height: 1.6;
@@ -77,7 +83,7 @@ main {
   font-family: var(--mono);
   font-size: 12px;
   letter-spacing: 0.16em;
-  color: var(--muted);
+  color: var(--accent-soft);
 }
 .hero h1 {
   margin: 0 auto 18px;
@@ -109,8 +115,9 @@ main {
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 .btn:hover { transform: translateY(-1px); }
-.btn.primary { background: var(--accent); color: #0a0a0c; }
+.btn.primary { background: var(--accent-grad); color: #0b0d13; font-weight: 600; box-shadow: 0 8px 24px -6px rgba(123, 179, 226, 0.35); }
 .btn.ghost { border: 1px solid var(--line); color: var(--fg); background: var(--surface); }
+.btn.ghost:hover { border-color: rgba(159, 202, 238, 0.35); }
 
 .stage-card {
   background: var(--surface);
@@ -138,9 +145,9 @@ main {
   cursor: pointer;
 }
 .tab.is-active {
-  background: var(--accent);
-  color: #0a0a0c;
-  font-weight: 500;
+  background: var(--accent-grad);
+  color: #0b0d13;
+  font-weight: 600;
 }
 .shot-frame {
   margin: 0;
@@ -172,7 +179,7 @@ main {
 .pillar .num {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--accent-lav);
 }
 .pillar h2 {
   margin: 8px 0 10px;
