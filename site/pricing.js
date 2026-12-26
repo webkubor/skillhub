@@ -2,7 +2,6 @@
   const PAY_API = 'https://pay.museav.top';
   const btn = document.getElementById('buy-btn');
   const st = document.getElementById('buy-status');
-  const banner = document.getElementById('order-banner');
 
   btn?.addEventListener('click', async () => {
     btn.disabled = true;
@@ -32,24 +31,61 @@
     }
   });
 
-  const q = new URLSearchParams(location.search);
-  const orderNo = q.get('order');
-  if (q.get('paid') === '1' && orderNo && banner) {
-    banner.hidden = false;
-    const check = async (retry) => {
-      try {
-        const r = await fetch(`${PAY_API}/v1/public/orders/${encodeURIComponent(orderNo)}`);
-        const d = await r.json().catch(() => ({}));
-        if (d.status === 'paid') {
-          banner.textContent = `✅ 付款已确认（订单号 ${orderNo}）。我们将在 1 个工作日内把中文离线 HTML 文件发送至你的订单邮箱。`;
-          return;
-        }
-        banner.textContent = `订单 ${orderNo} 已提交，当前状态：${d.status || '处理中'}。若已完成付款，稍后刷新或凭订单号联系 skillhub@museav.top。`;
-        if (retry) setTimeout(() => check(false), 3000);
-      } catch {
-        banner.textContent = `订单 ${orderNo} 已返回。若已完成付款，我们将在 1 个工作日内发送至你的订单邮箱；有问题可联系 skillhub@museav.top。`;
-      }
-    };
-    void check(true);
+  const orderNo = new URLSearchParams(location.search).get('order');
+  const panel = document.getElementById('order');
+  if (!orderNo || !panel) return;
+  const el = (id) => document.getElementById(id);
+  const show = (title, text, { download = false, help = false } = {}) => {
+    el('order-title').textContent = title;
+    el('order-text').textContent = text;
+    el('order-download').hidden = !download;
+    el('order-help').hidden = !help;
+  };
+  panel.hidden = false;
+  if (!/^PAY_[a-z0-9]+_[a-z0-9]+$/i.test(orderNo)) {
+    el('order-no').parentElement.hidden = true;
+    show('订单号不对', '请从付款完成后的页面重新打开，或联系客服。', { help: true });
+    return;
   }
+  const orderApi = `${PAY_API}/v1/public/orders/${encodeURIComponent(orderNo)}`;
+  el('order-no').textContent = orderNo;
+  el('order-download').href = `${orderApi}/download`;
+  el('order-help').href = `mailto:skillhub@museav.top?subject=${encodeURIComponent(`SkillHub 订单 ${orderNo}`)}`;
+  const copy = el('order-copy');
+  copy.hidden = false;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(orderNo);
+      copy.textContent = '已复制';
+    } catch {
+      copy.textContent = '请手动复制';
+    }
+  });
+  document.querySelector('.hero').hidden = true;
+
+  const check = async (attempt) => {
+    let status = '';
+    try {
+      const r = await fetch(orderApi, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+      const d = await r.json();
+      if (r.status === 404 || (r.ok && d.sku_code !== 'inventory_report')) status = 'missing';
+      else if (r.ok) status = d.status;
+    } catch { /* 网络失败按未确认处理，继续重试 */ }
+    if (status === 'paid') {
+      show('付款成功', '下载后请在电脑上打开。订单号也请保存好，退款或找回文件时要用。', { download: true });
+    } else if (status === 'refunded') {
+      show('这笔订单已退款', '下载已关闭。有疑问可以联系客服。', { help: true });
+    } else if (status === 'missing') {
+      show('没有找到这笔订单', '请核对付款邮件里的订单号，或联系客服。', { help: true });
+    } else if (['partially_refunded', 'disputed', 'failed', 'expired'].includes(status)) {
+      show('这笔订单不能下载', '如果已经扣款，请不要重复付款，联系客服处理。', { help: true });
+    } else if (attempt < 8) {
+      show('正在确认付款', '通常几秒就好，请不要重复付款。');
+      setTimeout(() => check(attempt + 1), 4000);
+    } else {
+      show('还没收到付款确认', '如果已经扣款，请稍后刷新，不要重复付款。', { help: true });
+    }
+  };
+  show('正在确认付款', '通常几秒就好，请不要重复付款。');
+  void check(0);
 })();
