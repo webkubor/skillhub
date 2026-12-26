@@ -72,7 +72,7 @@
       else if (r.ok) status = d.status;
     } catch { /* 网络失败按未确认处理，继续重试 */ }
     if (status === 'paid') {
-      show('付款成功', '现在就可以下载。请同时保存订单号，退款或找回文件时要用。', { download: true });
+      show('付款成功', '下载后请在电脑上打开。订单号也请保存好，退款或找回文件时要用。', { download: true });
     } else if (status === 'refunded') {
       show('这笔订单已退款', '下载已关闭。有疑问可以联系客服。', { help: true });
     } else if (status === 'missing') {
