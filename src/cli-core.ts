@@ -8,6 +8,7 @@ import { sessionID } from './agent-read.js';
 import { findSkill, initSkill, listJson, readSkillBody, renderList, renderSearch, searchSkills } from './catalog.js';
 import { configDir, expandHome, loadRoots, ROOTS_FILE, runtimeDirs, THIRD_PARTY_FILE } from './config.js';
 import { runInstall } from './install.js';
+import { renderPrune, runPrune } from './prune.js';
 import { renderProgress, repoProgress, runUpdate } from './repos.js';
 import { DEFAULT_ALLOWED_DUPLICATES, DEFAULT_EXCLUDES, DEFAULT_ROOTS } from './roots.js';
 import { scanSkills } from './scan.js';
@@ -25,6 +26,8 @@ Catalog & lifecycle:
   skillhub search <keyword> [--plain]
   skillhub init <name> [--author <a>] [--category <c>]  # 在当前目录从模板建 skill
   skillhub install [name|集合名 ...] [--target <rt>] [--copy] [--list] [--check] [--uninstall]
+  skillhub prune [--apply] [--json] [--unused-days <N>] [--archive-unused] [--target <rt>]
+                                                        # 清理失效根、断链、同源重复软链与已归档残留（默认预览）
   skillhub update [--dry-run] [--no-sync] [--json]      # 所有 skill 仓只快进同步上游，并顺带做配置同步
   skillhub sync [--dry-run] [--json]                    # 个人配置（origins/scopes/traces/explicit）跨机同步
   skillhub sync init <私有远端 git 地址>                 # 把 ~/.config/skillhub 接到私有同步仓（roots*.txt 不同步）
@@ -33,7 +36,7 @@ Catalog & lifecycle:
 
 interface CoreArgs { positionals: string[]; bools: Set<string>; values: Record<string, string>; roots: string[] }
 
-const VALUE_FLAGS = new Set(['--target', '--author', '--category', '--scope', '--agent', '--session', '--root']);
+const VALUE_FLAGS = new Set(['--target', '--author', '--category', '--scope', '--agent', '--session', '--root', '--unused-days']);
 
 function parse(argv: string[]): CoreArgs {
   const a: CoreArgs = { positionals: [], bools: new Set(), values: {}, roots: [] };
@@ -151,6 +154,10 @@ async function dispatch(command: string, argv: string[]): Promise<boolean> {
       return true;
     }
     case 'install': {
+      if (a.bools.has('help') || argv.includes('-h')) {
+        out('usage: skillhub install [name|集合名 ...] [--target <rt>] [--copy] [--list] [--check] [--uninstall]\n');
+        return true;
+      }
       const failures = runInstall({
         names: a.positionals,
         target: a.values.target,
@@ -160,6 +167,25 @@ async function dispatch(command: string, argv: string[]): Promise<boolean> {
         uninstall: a.bools.has('uninstall'),
       });
       if (failures) process.exitCode = 1;
+      return true;
+    }
+    case 'prune': {
+      if (a.bools.has('help') || argv.includes('-h')) {
+        out('usage: skillhub prune [--apply] [--json] [--unused-days <N>] [--archive-unused] [--target <rt>]\n');
+        return true;
+      }
+      const unusedDays = a.values['unused-days'] !== undefined ? Number(a.values['unused-days']) : 30;
+      if (!Number.isFinite(unusedDays) || unusedDays < 1) {
+        throw new Error('--unused-days 必须是正整数');
+      }
+      const report = await runPrune({
+        apply: a.bools.has('apply'),
+        target: a.values.target,
+        unusedDays: Math.floor(unusedDays),
+        archiveUnused: a.bools.has('archive-unused'),
+        roots: a.roots,
+      });
+      out(json ? JSON.stringify(report, null, 2) + '\n' : renderPrune(report));
       return true;
     }
     case 'update': {
