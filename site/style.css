@@ -487,10 +487,10 @@ main {
   color: var(--muted);
 }
 
-/* Start & Report */
+/* Start */
 .start-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .start-block {
@@ -500,10 +500,6 @@ main {
   padding: 26px 28px;
   display: flex;
   flex-direction: column;
-}
-.start-block.is-report {
-  border-color: rgba(159, 202, 238, 0.3);
-  background: linear-gradient(180deg, rgba(175, 160, 222, 0.08) 0%, var(--surface) 100%);
 }
 .code-box {
   position: relative;
@@ -546,7 +542,6 @@ main {
 .text-link { color: var(--accent-soft); }
 .text-link:hover { text-decoration: underline; }
 .clean-list { margin-bottom: 20px; }
-.is-report .btn { align-self: flex-start; margin-top: auto; }
 
 .footer {
   max-width: 1120px;
